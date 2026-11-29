@@ -34,6 +34,7 @@ Ryhmässä on 4 jäsentä, ja jokainen käyttää omaa Claude-istuntoaan. Claude
 **Tehtävän aikana**
 4. Ota tehtävä vain, jos sen `vaatii`-tehtävät ovat `valmis` ja `tila` on `vapaa` pullin jälkeen. Varaus (`ottaja`, `tila: työn alla`) commitoidaan ja pushataan heti omana pienenä commitina mainiin. Vasta sitten luodaan haara `T07-malli-a` (tehtävän numero + lyhyt nimi).
 5. Työ tehdään omassa haarassa, ja valmis työ tulee mainiin pull requestilla, jonka tekijä yhdistää itse. Toisen jäsenen hyväksyntää ei vaadita. Pyydä katselmointia `src/data.py`- ja `src/augment.py`-muutoksiin, koska ne vaikuttavat kaikkiin malleihin (datavuoto). Älä pushaa suoraan mainiin muuta kuin varausta.
+   **Älä luo PR:ää omatoimisesti.** PR avataan vain, kun käyttäjä antaa komennon `/valmis`. Haaraan saa commitoida ja pushata työn aikana, mutta `gh pr create` ajetaan vain `/valmis`-komennon sisällä. Jos työ vaikuttaa valmiilta, muistuta käyttäjää komennosta äläkä avaa PR:ää itse.
 6. Älä muokkaa toisen `työn alla` -tehtävää äläkä muuta tehtävien numeroita.
 
 **Kun tehtävä on valmis**
