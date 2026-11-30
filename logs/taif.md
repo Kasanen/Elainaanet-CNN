@@ -4,3 +4,6 @@ Kirjaa tähän jokainen tekoälyn käyttökerta heti, kun käytät sitä. Kurssi
 
 | Päivä | Kuka | Tehtävä | Työkalu | Mitä pyydettiin | Mitä käytettiin ja muutettiin |
 | --- | --- | --- | --- | --- | --- |
+| 30.11.2026 | Taif | – (perehdytys) | Claude Code (Opus 5.5) | Projektin tutkiminen ja käyttöohjeet arabiaksi: tila, rakenne, säännöt, työnkulku | Selitys käytettiin perehdytykseen. Tiedostoja ei muutettu |
+| 30.11.2026 | Taif | – (ympäristö) | Claude Code (Opus 5.5) | Koneen asennus: Python 3.12 -venv, `requirements.txt`, ESC-50:n lataus, `gh`-kirjautuminen | Claude loi `.venv`:n ja asensi paketit. `tensorflow-hub` vaati `setuptools<81` (`pkg_resources`). Data ladattiin ja `build_cache` sekä `fold_arrays(df, 1)` testattiin. Repon tiedostoja ei muutettu |
+| 30.11.2026 | Taif | T08 | Claude Code (Opus 5.5) | Varaus `/varaa T08 Taif` | Claude varasi T08:n `TASKS.md`:hen ja loi haaran `T08-malli-b` |
