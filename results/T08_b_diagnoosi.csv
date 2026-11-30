@@ -1,0 +1,4 @@
+ajo,epookit,paras,opetus_acc (fit),opetus_acc (päättely),val_acc,val_loss,s
+"D0 BN 0.99, ei dropoutia",16,1,0.188,0.142,0.162,2.315,103
+"D1 BN 0.9, ei dropoutia",54,39,1.0,0.971,0.587,1.127,324
+D2 BN 0.9 + dropout,100,87,0.417,0.7,0.363,1.628,1362

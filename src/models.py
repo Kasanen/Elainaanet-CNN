@@ -54,7 +54,7 @@ def build_c1(input_dim, n_classes=10, hidden=256, dropout=0.5, l2=1e-4, lr=1e-3)
 
 
 def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64,
-            conv_dropout=0.1, dropout=0.5, l2=1e-4, lr=1e-3, mixup=False):
+            conv_dropout=0.1, dropout=0.5, l2=1e-4, lr=1e-3, mixup=False, bn_momentum=0.9):
     """Malli B (T08): regularisoitu CNN, koulutetaan augmentaatiolla (`AugmentedDataset`).
 
     Sama runko kuin mallissa A (`filters`, `dense`), jotta A:n ja B:n ero mittaa
@@ -64,6 +64,9 @@ def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     -> Dense(dense, relu, L2) -> Dropout(dropout) -> Dense(n_classes, softmax, L2).
     SpatialDropout2D pudottaa kokonaisia piirrekarttoja, koska spektrogrammin vierekkäiset
     pikselit ovat lähes samoja. `conv_dropout=0` tai `l2=0` jättää ne pois.
+    `bn_momentum=0.9` (Kerasin oletus 0,99): opetusdatassa on vain 8 erää/epookki, joten
+    oletuksella BatchNormin liukuvat keskiarvot eivät ehdi asettua ja päättelytila
+    (validointi) on väärä (Miskan T26-diagnoosi).
     Oletusarvot ovat aloituspiste, ja ne viritetään KerasTunerilla (T11).
     `mixup=True`: häviö on `categorical_crossentropy` (pehmeät one-hot-labelit), muuten
     `sparse_categorical_crossentropy`. Käännetty: Adam(lr), accuracy.
@@ -72,7 +75,7 @@ def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     layers = [keras.Input(input_shape)]
     for f in filters:
         layers += [keras.layers.Conv2D(f, 3, padding="same", kernel_regularizer=reg),
-                   keras.layers.BatchNormalization(),
+                   keras.layers.BatchNormalization(momentum=bn_momentum),
                    keras.layers.Activation("relu"),
                    keras.layers.MaxPooling2D(2)]
         if conv_dropout:
