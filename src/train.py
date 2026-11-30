@@ -12,6 +12,8 @@ tulokset ovat vertailukelpoisia. Käyttö yhdellä foldilla:
 `train_model` ei saa testidataa lainkaan: callbackit seuraavat vain
 validointifoldia (`val_loss`). Testifoldi arvioidaan erikseen `evaluate`-funktiolla.
 Viritysvaiheessa `validate_folds` ajaa kaikki foldit ja arvioi vain validointifoldit.
+Lopulliset ajot (T13–T16) tehdään `run_folds`-funktiolla, joka arvioi testifoldin ja
+tallentaa tulokset.
 """
 
 import json
@@ -171,4 +173,38 @@ def validate_folds(build_fn, fold_data_fn, name, folds=(1, 2, 3, 4, 5), epochs=1
                      "train_acc": float(h.loc[best, "accuracy"]),
                      "val_acc": float(val_acc), "val_loss": float(val_loss),
                      "seconds": round(secs, 1)})
+    return pd.DataFrame(rows)
+
+
+def run_folds(build_fn, fold_data_fn, name, folds=(1, 2, 3, 4, 5), epochs=100,
+              batch_size=32, results_dir="results", **train_kwargs):
+    """Lopulliset ajot (T13–T16): koulutus, testifoldin arviointi ja tulosten tallennus.
+
+    Jokaisella ajolla k: `set_seed()` -> `build_fn()` -> `train_model` (tiedostot
+    tallennetaan: `models/{name}_fold{k}.keras` ja `results/history/{name}_fold{k}.csv`)
+    -> `evaluate` testifoldilla -> `save_results` -> `results/{name}_fold{k}.json`.
+
+    `fold_data_fn(k)` palauttaa `(train_data, val_data, (x_te, y_te))`; `train_data` voi
+    olla `(x, y)`-pari tai PyDataset (mallin B `AugmentedDataset`). Callbackit seuraavat
+    vain validointifoldia; testifoldi arvioidaan vasta koulutuksen jälkeen parhaan epookin
+    painoilla (EarlyStopping palauttaa ne). Asetukset lukitaan ennen tätä ajoa: tämän
+    tuloksilla ei saa enää virittää mallia. `train_kwargs` (esim. `models_dir`,
+    `history_dir`) välitetään `train_model`-funktiolle. Palauttaa DataFramen, jossa rivi
+    per ajo: fold, accuracy, macro_f1, epochs, best_epoch, train_seconds.
+    """
+    import pandas as pd
+
+    rows = []
+    for k in folds:
+        train_data, val_data, (x_te, y_te) = fold_data_fn(k)
+        set_seed()
+        model = build_fn()
+        history, secs = train_model(model, train_data, val_data, name, k, epochs=epochs,
+                                    batch_size=batch_size, **train_kwargs)
+        metrics = evaluate(model, x_te, y_te)
+        save_results(name, k, metrics, model.count_params(), secs, results_dir=results_dir)
+        val_loss = history.history["val_loss"]
+        rows.append({"fold": k, "accuracy": metrics["accuracy"], "macro_f1": metrics["macro_f1"],
+                     "epochs": len(val_loss), "best_epoch": int(np.argmin(val_loss)) + 1,
+                     "train_seconds": round(secs, 1)})
     return pd.DataFrame(rows)
