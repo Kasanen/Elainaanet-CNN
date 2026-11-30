@@ -1,4 +1,7 @@
-"""Mallit A, B, C1 ja C2 (T07, T08, T10, T12)."""
+"""Mallit A, B, C1 ja C2 (T07, T08, T10, T12).
+
+Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B, tiedoston lopussa).
+"""
 
 import keras
 
@@ -47,4 +50,40 @@ def build_c1(input_dim, n_classes=10, hidden=256, dropout=0.5, l2=1e-4, lr=1e-3)
     model = keras.Sequential(layers, name="C1")
     model.compile(optimizer=keras.optimizers.Adam(lr),
                   loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+    return model
+
+
+def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64,
+            conv_dropout=0.1, dropout=0.5, l2=1e-4, lr=1e-3, mixup=False):
+    """Malli B (T08): regularisoitu CNN, koulutetaan augmentaatiolla (`AugmentedDataset`).
+
+    Sama runko kuin mallissa A (`filters`, `dense`), jotta A:n ja B:n ero mittaa
+    regularisoinnin ja augmentaation vaikutusta:
+    len(filters) × [Conv2D(f, 3×3, same, L2) -> BatchNorm -> ReLU -> MaxPool(2×2)
+    -> SpatialDropout2D(conv_dropout)] -> GlobalAveragePooling2D -> Dropout(dropout)
+    -> Dense(dense, relu, L2) -> Dropout(dropout) -> Dense(n_classes, softmax, L2).
+    SpatialDropout2D pudottaa kokonaisia piirrekarttoja, koska spektrogrammin vierekkäiset
+    pikselit ovat lähes samoja. `conv_dropout=0` tai `l2=0` jättää ne pois.
+    Oletusarvot ovat aloituspiste, ja ne viritetään KerasTunerilla (T11).
+    `mixup=True`: häviö on `categorical_crossentropy` (pehmeät one-hot-labelit), muuten
+    `sparse_categorical_crossentropy`. Käännetty: Adam(lr), accuracy.
+    """
+    reg = keras.regularizers.l2(l2) if l2 else None
+    layers = [keras.Input(input_shape)]
+    for f in filters:
+        layers += [keras.layers.Conv2D(f, 3, padding="same", kernel_regularizer=reg),
+                   keras.layers.BatchNormalization(),
+                   keras.layers.Activation("relu"),
+                   keras.layers.MaxPooling2D(2)]
+        if conv_dropout:
+            layers.append(keras.layers.SpatialDropout2D(conv_dropout))
+    layers += [keras.layers.GlobalAveragePooling2D(),
+               keras.layers.Dropout(dropout),
+               keras.layers.Dense(dense, activation="relu", kernel_regularizer=reg),
+               keras.layers.Dropout(dropout),
+               keras.layers.Dense(n_classes, activation="softmax", kernel_regularizer=reg)]
+
+    model = keras.Sequential(layers, name="B")
+    loss = "categorical_crossentropy" if mixup else "sparse_categorical_crossentropy"
+    model.compile(optimizer=keras.optimizers.Adam(lr), loss=loss, metrics=["accuracy"])
     return model
