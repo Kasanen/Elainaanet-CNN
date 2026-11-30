@@ -54,7 +54,7 @@ def build_c1(input_dim, n_classes=10, hidden=256, dropout=0.5, l2=1e-4, lr=1e-3)
 
 
 def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64,
-            conv_dropout=0.1, dropout=0.5, l2=1e-4, lr=1e-3, mixup=False, bn_momentum=0.9):
+            conv_dropout=0.0, dropout=0.3, l2=1e-4, lr=1e-3, mixup=False, bn_momentum=0.9):
     """Malli B (T08): regularisoitu CNN, koulutetaan augmentaatiolla (`AugmentedDataset`).
 
     Sama runko kuin mallissa A (`filters`, `dense`), jotta A:n ja B:n ero mittaa
@@ -67,7 +67,9 @@ def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     `bn_momentum=0.9` (Kerasin oletus 0,99): opetusdatassa on vain 8 erää/epookki, joten
     oletuksella BatchNormin liukuvat keskiarvot eivät ehdi asettua ja päättelytila
     (validointi) on väärä (Miskan T26-diagnoosi).
-    Oletusarvot ovat aloituspiste, ja ne viritetään KerasTunerilla (T11).
+    Oletusarvot (`conv_dropout=0`, `dropout=0.3`) valittiin T08:n vianetsinnässä (k = 1,
+    vain validointi, `results/T08_b_diagnoosi.csv`): `conv_dropout=0.1` ja `dropout=0.5`
+    yhdessä hidastivat oppimista liikaa. Arvot viritetään KerasTunerilla (T11).
     `mixup=True`: häviö on `categorical_crossentropy` (pehmeät one-hot-labelit), muuten
     `sparse_categorical_crossentropy`. Käännetty: Adam(lr), accuracy.
     """
