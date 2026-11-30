@@ -10,7 +10,20 @@ Käyttäjän antama nimi: `$ARGUMENTS`. Jos tässä on nimi (Elias, Miska, Veijo
 ## 1. Selvitä tila
 1. Aja `git pull`, `git log -10 --oneline`, `git branch --show-current`, `git branch -a` ja `gh pr list`. Jos jokin epäonnistuu, kerro se äläkä arvaa.
 2. Lue `CLAUDE.md`, `TASKS.md` ja `PLAN.md`.
-3. Nimi: käytä komennon argumenttia, jos se on annettu. Muuten kysy käyttäjän nimi (Elias, Miska, Veijo tai Taif), ellei se ilmene muualta. Git-käyttäjänimi ei kerro sitä. Käytä nimeä `ottaja`-kentässä ja AI-lokissa, ja kerro raportissa, mitkä `työn alla` -tehtävät ovat käyttäjän omia.
+3. **Haaran ajantasaisuus ja varoitukset** (vain lukevia komentoja, älä yhdistä mitään). Tee tämä, kun olet muussa haarassa kuin `main`, ja myös käyttäjän oman tehtävähaaran osalta, vaikka olisit `mainissa`:
+   1. Aja `git fetch --all --prune`.
+   2. Montako committia haara on mainin takana ja edellä: `git rev-list --left-right --count origin/main...HEAD` (vasen luku = takana, oikea = edellä).
+   3. Jos haara on jäljessä: listaa mainiin tulleet commitit (`git log --oneline HEAD..origin/main`) ja muuttuneet tiedostot (`git diff --name-only $(git merge-base HEAD origin/main) origin/main`).
+   4. Vertaa niitä haaran omiin muutoksiin (`git diff --name-only origin/main...HEAD`). Jos sama tiedosto on muuttunut molemmissa, varoita siitä erikseen.
+   5. Konfliktitarkistus ilman yhdistämistä: `git merge-tree --write-tree HEAD origin/main`. Jos paluukoodi ei ole 0, listaa konfliktitiedostot. Jos komento ei ole käytettävissä, sano se äläkä arvaa.
+   6. Jaetut tiedostot (`src/data.py`, `src/augment.py`, `src/models.py`, `src/train.py`) vaikuttavat kaikkiin malleihin. Jos main on muuttanut niitä, kerro erikseen **mitä rajapintaa muutos koskee** (esim. funktion nimi tai parametrit) lukemalla diffistä, ja että oma koodi voi rikkoutua, vaikka konfliktia ei ole.
+   7. Näytä tulos näin:
+      - `VAROITUS`: main on edennyt ja koskee samoja tiedostoja tai jaettuja tiedostoja, tai konflikti löytyi. Kerro tiedostot ja suositus.
+      - `HUOM`: haara on jäljessä, mutta muutokset eivät osu omiin tiedostoihin.
+      - `OK`: haara on ajan tasalla.
+      Ehdota komento `git merge origin/main` omassa haarassa. Älä aja sitä ilman käyttäjän pyyntöä.
+   8. Jos käyttäjän oma haara on `T..`-haara ja käyttäjä on jollain toisella haaralla (esim. `main`), neuvo vaihtamaan omaan haaraan (`git switch <haara>`).
+4. Nimi: käytä komennon argumenttia, jos se on annettu. Muuten kysy käyttäjän nimi (Elias, Miska, Veijo tai Taif), ellei se ilmene muualta. Git-käyttäjänimi ei kerro sitä. Käytä nimeä `ottaja`-kentässä ja AI-lokissa, ja kerro raportissa, mitkä `työn alla` -tehtävät ovat käyttäjän omia.
 
 ## 2. Kerro mihin on jääty
 Raportoi suomeksi tiiviisti:
