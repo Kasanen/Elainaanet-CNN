@@ -42,7 +42,7 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 - [x] **T07** Malli A (baseline-CNN), ajo kiinteillä foldeilla
   - vaatii: T04, T06 · takaraja: ma 30.11. · ottaja: Miska · tila: valmis
 - [ ] **T08** Malli B (regularisoitu CNN), ensimmäinen ajo
-  - vaatii: T05, T06 · takaraja: ma 30.11. · ottaja: – · tila: vapaa
+  - vaatii: T05, T06 · takaraja: ma 30.11. · ottaja: Veijo · tila: työn alla
 - [x] **T09** YAMNet-upotukset kaikille leikkeille (16 kHz)
   - vaatii: T02 · takaraja: ma 30.11. · ottaja: Miska · tila: valmis
 - [x] **T10** Malli C1: luokitin YAMNet-upotusten päälle
