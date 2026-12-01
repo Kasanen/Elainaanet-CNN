@@ -161,3 +161,31 @@ def validate_b(df, cache, config, folds=(1, 2, 3, 4, 5), epochs=120, batch_size=
                      "seconds": round(secs, 1)})
         hists.append(h.assign(fold=k, epoch=range(1, len(h) + 1)))
     return pd.DataFrame(rows), pd.concat(hists, ignore_index=True)
+
+
+def final_run_b(df, cache, k, config=None, epochs=EPOCHS_B, batch_size=32, verbose=0):
+    """T14: lopullinen ajo k mallille B. Kouluta, arvioi testifoldi ja tallenna tulokset.
+
+    Asetus on kiinnitetty T11:ssä (`BEST_B`) ennen tätä ajoa, eikä sitä muuteta testitulosten
+    perusteella. Koulutus kuten `validate_b`: augmentaatio vain opetusfoldeille, callbackit
+    seuraavat vain validointifoldia. Testifoldi arvioidaan kerran parhaan epookin painoilla.
+    Tallentaa `models/B_fold{k}.keras`, `results/history/B_fold{k}.csv` ja
+    `results/B_fold{k}.json` (`src.train.save_results`). Palauttaa (tulos-sanakirja, history).
+    """
+    from src.augment import train_waves
+    from src.data import fold_arrays
+    from src.train import evaluate, save_results, train_model
+
+    config = config or BEST_B
+    waves, y_tr, mean, std = train_waves(df, k, cache)
+    (_, _), (x_va, y_va), (x_te, y_te) = fold_arrays(df, k, cache)
+    mix = bool(config["mixup"])
+    set_seed()
+    model = build_b(**b_kwargs(config))
+    train = AugmentedDataset(waves, y_tr, mean, std, batch_size=batch_size, mixup=mix)
+    val = (x_va, to_one_hot(y_va)) if mix else (x_va, y_va)
+    history, secs = train_model(model, train, val, "B", k, epochs=epochs, verbose=verbose,
+                                lr_patience=int(config["lr_patience"]))
+    metrics = evaluate(model, x_te, y_te)          # ainoa kohta, jossa testifoldia käytetään
+    save_results("B", k, metrics, model.count_params(), secs)
+    return metrics, history
