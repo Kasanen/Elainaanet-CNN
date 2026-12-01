@@ -16,6 +16,9 @@ Käyttö (ajo k = 1):
 
 `overwrite=False` (oletus): keskeytynyt haku jatkuu, ja valmiit kokeilut luetaan
 kansiosta `tuner/` (ei gitissä).
+
+Haun jälkeen kaksi parasta asetusta vahvistetaan kaikilla viidellä ajolla
+(`validate_b`, vain validointi). Valittu asetus on `BEST_B` (T14).
 """
 
 import keras_tuner as kt
@@ -37,6 +40,26 @@ SPACE = {
 }
 
 
+# T11:n tulos: paras asetus (haun trial_03), vahvistettu kaikilla viidellä ajolla vain
+# validoinnilla (`results/T11_b_validointi.csv`). T14 käyttää tätä:
+#     model = build_b(**b_kwargs(BEST_B))
+#     train_model(model, train_ds, val_data, "B", k, epochs=EPOCHS_B, lr_patience=BEST_B["lr_patience"])
+BEST_B = {"filters_base": 32, "dense": 64, "dropout": 0.2, "l2": 1e-4, "lr": 1e-3,
+          "mixup": False, "lr_patience": 10}
+EPOCHS_B = 120   # vahvistuksessa käytetty yläraja (2/5 ajoa saavutti sen)
+
+
+def b_kwargs(config):
+    """Muunna hakuavaruuden asetus `build_b`:n argumenteiksi (suodattimet b, 2b, 4b, 8b).
+
+    `lr_patience` ei ole mallin vaan koulutuksen asetus, joten se jätetään pois.
+    """
+    base = int(config["filters_base"])
+    return {"filters": tuple(base * 2 ** i for i in range(4)), "dense": int(config["dense"]),
+            "dropout": float(config["dropout"]), "l2": float(config["l2"]),
+            "lr": float(config["lr"]), "mixup": bool(config["mixup"])}
+
+
 class BHyperModel(kt.HyperModel):
     """Malli B KerasTunerille: `build` rakentaa mallin, `fit` kouluttaa augmentaatiolla.
 
@@ -54,13 +77,9 @@ class BHyperModel(kt.HyperModel):
 
     def build(self, hp):
         set_seed()
-        base = hp.Choice("filters_base", SPACE["filters_base"])
-        return build_b(filters=tuple(base * 2 ** i for i in range(4)),
-                       dense=hp.Choice("dense", SPACE["dense"]),
-                       dropout=hp.Choice("dropout", SPACE["dropout"]),
-                       l2=hp.Choice("l2", SPACE["l2"]),
-                       lr=hp.Choice("lr", SPACE["lr"]),
-                       mixup=hp.Choice("mixup", SPACE["mixup"]))
+        return build_b(**b_kwargs({name: hp.Choice(name, SPACE[name])
+                                   for name in ("filters_base", "dense", "dropout",
+                                                "l2", "lr", "mixup")}))
 
     def fit(self, hp, model, *args, verbose=0, callbacks=None, **kwargs):
         use_mixup = hp.get("mixup")
@@ -99,3 +118,46 @@ def trials_table(tuner):
             row[metric] = trial.metrics.get_last_value(metric)
         rows.append(row)
     return pd.DataFrame(rows).sort_values("val_loss").reset_index(drop=True)
+
+
+def validate_b(df, cache, config, folds=(1, 2, 3, 4, 5), epochs=120, batch_size=32,
+               verbose=0):
+    """Vahvista B:n asetus kaikilla ajoilla k, arvioi VAIN validointifoldilla.
+
+    Sama kuin `src.train.validate_folds`, mutta opetusdata on `AugmentedDataset`
+    (augmentaatio vain opetusfoldeille, normalisointi opetusdatasta). Testifoldia ei
+    ladata arvioitavaksi: `fold_arrays`-funktion testiosa heitetään pois. Tiedostoja ei
+    tallenneta (`save_files=False`).
+
+    Palauttaa `(taulukko, historia)`: taulukossa rivi per ajo (epookit, paras epookki,
+    opetustarkkuus parhaalla epookilla augmentoidulla datalla, validointitarkkuus ja
+    -häviö parhaan epookin painoilla sekä sekunnit), historiassa rivi per epookki.
+    """
+    import time
+
+    from src.augment import train_waves
+    from src.data import fold_arrays
+
+    rows, hists = [], []
+    for k in folds:
+        waves, y_tr, mean, std = train_waves(df, k, cache)
+        (_, _), (x_va, y_va), _ = fold_arrays(df, k, cache)   # testiosa heitetään pois
+        set_seed()
+        model = build_b(**b_kwargs(config))
+        mix = bool(config["mixup"])
+        train = AugmentedDataset(waves, y_tr, mean, std, batch_size=batch_size, mixup=mix)
+        y_va_fit = to_one_hot(y_va) if mix else y_va
+        cbs = make_callbacks("B", k, save_files=False, lr_patience=int(config["lr_patience"]))
+        start = time.perf_counter()
+        history = model.fit(train, validation_data=(x_va, y_va_fit), epochs=epochs,
+                            callbacks=cbs, verbose=verbose)
+        secs = time.perf_counter() - start
+        h = pd.DataFrame(history.history)
+        best = int(h["val_loss"].idxmin())
+        val_loss, val_acc = model.evaluate(x_va, y_va_fit, verbose=0)
+        rows.append({"fold": k, "epochs": len(h), "best_epoch": best + 1,
+                     "train_acc": float(h.loc[best, "accuracy"]),
+                     "val_acc": float(val_acc), "val_loss": float(val_loss),
+                     "seconds": round(secs, 1)})
+        hists.append(h.assign(fold=k, epoch=range(1, len(h) + 1)))
+    return pd.DataFrame(rows), pd.concat(hists, ignore_index=True)

@@ -47,8 +47,8 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
   - vaatii: T02 · takaraja: ma 30.11. · ottaja: Miska · tila: valmis
 - [x] **T10** Malli C1: luokitin YAMNet-upotusten päälle
   - vaatii: T06, T09 · takaraja: to 3.12. · ottaja: Miska · tila: valmis
-- [ ] **T11** KerasTuner-haku mallille B (10–15 kokeilua)
-  - vaatii: T08 · takaraja: to 3.12. · ottaja: Taif · tila: työn alla
+- [x] **T11** KerasTuner-haku mallille B (10–15 kokeilua)
+  - vaatii: T08 · takaraja: to 3.12. · ottaja: Taif · tila: valmis
 - [ ] **T12** Malli C2: EfficientNetB0 (pää ensin, sitten hienosäätö)
   - vaatii: T04, T06 · takaraja: to 3.12. · ottaja: – · tila: vapaa
 - [ ] **T26** Vahvempi malli A: BatchNorm ja koulutusasetukset (lr, eräkoko, koko), viritys vain validoinnilla; testifoldeja ei arvioida
