@@ -163,8 +163,23 @@ def validate_b(df, cache, config, folds=(1, 2, 3, 4, 5), epochs=120, batch_size=
     return pd.DataFrame(rows), pd.concat(hists, ignore_index=True)
 
 
-def final_run_b(df, cache, k, config=None, epochs=EPOCHS_B, batch_size=32, verbose=0):
+# T17: ablaation augmentaatioasetukset (`AugmentedDataset`in liput). "full" = malli B (T14).
+WAVE_AUGS = ("time_shift", "gain", "noise", "time_stretch", "pitch_shift")
+ABLATION = {
+    "none": {**{a: False for a in WAVE_AUGS}, "spec_augment": False},   # ei augmentaatiota
+    "wave": {"spec_augment": False},                                    # vain aaltomuoto
+    "spec": {a: False for a in WAVE_AUGS},                              # vain SpecAugment
+    "full": {},                                                         # kaikki = B
+}
+
+
+def final_run_b(df, cache, k, config=None, epochs=EPOCHS_B, batch_size=32, verbose=0,
+                name="B", aug=None):
     """T14: lopullinen ajo k mallille B. Kouluta, arvioi testifoldi ja tallenna tulokset.
+
+    T17 (ablaatio) käyttää samaa funktiota: `aug` on `ABLATION`-sanakirjan asetus
+    (augmentaatioliput `AugmentedDataset`ille) ja `name` esim. `ablation_none`, jolloin
+    tiedostot ovat `results/ablation_none_fold{k}.json` jne.
 
     Asetus on kiinnitetty T11:ssä (`BEST_B`) ennen tätä ajoa, eikä sitä muuteta testitulosten
     perusteella. Koulutus kuten `validate_b`: augmentaatio vain opetusfoldeille, callbackit
@@ -182,10 +197,11 @@ def final_run_b(df, cache, k, config=None, epochs=EPOCHS_B, batch_size=32, verbo
     mix = bool(config["mixup"])
     set_seed()
     model = build_b(**b_kwargs(config))
-    train = AugmentedDataset(waves, y_tr, mean, std, batch_size=batch_size, mixup=mix)
+    train = AugmentedDataset(waves, y_tr, mean, std, batch_size=batch_size, mixup=mix,
+                             **(aug or {}))
     val = (x_va, to_one_hot(y_va)) if mix else (x_va, y_va)
-    history, secs = train_model(model, train, val, "B", k, epochs=epochs, verbose=verbose,
+    history, secs = train_model(model, train, val, name, k, epochs=epochs, verbose=verbose,
                                 lr_patience=int(config["lr_patience"]))
     metrics = evaluate(model, x_te, y_te)          # ainoa kohta, jossa testifoldia käytetään
-    save_results("B", k, metrics, model.count_params(), secs)
+    save_results(name, k, metrics, model.count_params(), secs)
     return metrics, history
