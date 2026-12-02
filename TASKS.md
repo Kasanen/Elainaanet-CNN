@@ -63,7 +63,7 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 - [x] **T15** 5-fold-ajot: malli C1
   - vaatii: T10 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [ ] **T16** 5-fold-ajot: malli C2
-  - vaatii: T12 · takaraja: su 6.12. · ottaja: – · tila: vapaa
+  - vaatii: T12 · takaraja: su 6.12. · ottaja: Elias · tila: työn alla
 - [x] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
   - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [ ] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
