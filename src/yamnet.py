@@ -90,6 +90,7 @@ POOLINGS = ("mean", "max", "meanmax")
 # lineaarinen luokitin, jolla oli myös pienempi validointihäviö. Ks. notebooks/T10_c1.ipynb.
 C1_POOLING = "max"
 C1_HIDDEN = 0
+C1_EPOCHS = 200      # sama yläraja kuin T10:n vertailussa (`compare_c1`)
 
 
 def pool_embeddings(emb, method="meanmax"):
@@ -159,3 +160,27 @@ def compare_c1(df, emb, poolings=POOLINGS, hiddens=(0, 256), folds=(1, 2, 3, 4, 
                              "val_acc": float(val_acc), "val_loss": float(val_loss),
                              "epochs": len(history.history["loss"]), "seconds": round(secs, 1)})
     return pd.DataFrame(rows)
+
+
+def final_run_c1(df, emb, k, pooling=C1_POOLING, hidden=C1_HIDDEN, epochs=C1_EPOCHS,
+                 batch_size=32, verbose=0):
+    """T15: lopullinen ajo k mallille C1. Kouluta, arvioi testifoldi ja tallenna tulokset.
+
+    Asetus (`C1_POOLING`, `C1_HIDDEN`, `C1_EPOCHS`) kiinnitettiin T10:ssä pelkän
+    validoinnin perusteella, ja koulutus on sama kuin `compare_c1`:ssä (siemen 42,
+    eräkoko 32, callbackit vain validointifoldilla). Ero: tiedostot tallennetaan ja
+    testifoldi arvioidaan kerran parhaan epookin painoilla. Tallentaa
+    `models/C1_fold{k}.keras`, `results/history/C1_fold{k}.csv` ja `results/C1_fold{k}.json`.
+    Palauttaa (tulos-sanakirja, history).
+    """
+    from src.models import build_c1
+    from src.train import evaluate, save_results, set_seed, train_model
+
+    (x_tr, y_tr), (x_va, y_va), (x_te, y_te) = c1_fold_arrays(df, k, emb, pooling)
+    set_seed()
+    model = build_c1(x_tr.shape[1], hidden=hidden)
+    history, secs = train_model(model, (x_tr, y_tr), (x_va, y_va), "C1", k, epochs=epochs,
+                                batch_size=batch_size, verbose=verbose)
+    metrics = evaluate(model, x_te, y_te)          # ainoa kohta, jossa testifoldia käytetään
+    save_results("C1", k, metrics, model.count_params(), secs)
+    return metrics, history
