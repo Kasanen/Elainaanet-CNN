@@ -1,6 +1,7 @@
-"""Mallit A, B, C1 ja C2 (T07, T08, T10, T12).
+"""Mallit A, B, C1 ja C2 (T07, T08, T10, T12, T16).
 
 Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B) ja `build_c2` + `unfreeze_c2` (C2, tiedoston lopussa).
+T16: C2:n lopulliset 5-fold-ajot `final_run_c2` (asetus `C2_CONFIG`).
 """
 
 import keras
@@ -140,3 +141,41 @@ def unfreeze_c2(model, n_layers=20, lr=1e-5):
     model.compile(optimizer=keras.optimizers.Adam(lr),
                   loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     return model
+
+
+# T16: C2:n lopullinen asetus. Kiinnitetty T12:n havainnoissa (vain validointi, k = 1)
+# ennen testiajoja, eikä sitä muuteta testitulosten perusteella. Ei augmentaatiota
+# (T12: validointi 0,725 ilman, 0,650 `full`-augmentaatiolla).
+C2_CONFIG = {"epochs_head": 100, "lr_head": 1e-3,
+             "epochs_ft": 100, "lr_ft": 1e-5, "n_layers": 20, "batch_size": 32}
+
+
+def final_run_c2(df, cache, k, config=None, verbose=0):
+    """T16: lopullinen ajo k mallille C2. Kouluta, arvioi testifoldi ja tallenna tulokset.
+
+    Koulutus kuten T12:ssa: vaihe 1 (`head`, runko jäädytetty) ja vaihe 2 (`ft`,
+    `unfreeze_c2`). Data `fold_arrays`-funktiosta (normalisointi vain opetusfoldeista),
+    callbackit seuraavat vain validointifoldia. Testifoldi arvioidaan kerran lopuksi.
+    Tallentaa `results/history/C2_fold{k}_head.csv` ja `_ft.csv`,
+    `models/C2_fold{k}.keras` ja `results/C2_fold{k}.json`. Koulutusaika on molempien
+    vaiheiden summa. Huom: ModelCheckpoint aloittaa vaiheessa 2 alusta, joten
+    mallitiedostoon jää hienosäädön paras epookki (sama malli, joka arvioidaan).
+    Palauttaa (tulos-sanakirja, (history_head, history_ft)).
+    """
+    from src.data import fold_arrays
+    from src.train import evaluate, save_results, set_seed, train_model
+
+    c = config or C2_CONFIG
+    (x_tr, y_tr), (x_va, y_va), (x_te, y_te) = fold_arrays(df, k, cache)
+    set_seed()
+    model = build_c2(lr=c["lr_head"])
+    hist_head, secs_head = train_model(model, (x_tr, y_tr), (x_va, y_va), "C2", k,
+                                       stage="head", epochs=c["epochs_head"],
+                                       batch_size=c["batch_size"], verbose=verbose)
+    unfreeze_c2(model, n_layers=c["n_layers"], lr=c["lr_ft"])
+    hist_ft, secs_ft = train_model(model, (x_tr, y_tr), (x_va, y_va), "C2", k,
+                                   stage="ft", epochs=c["epochs_ft"],
+                                   batch_size=c["batch_size"], verbose=verbose)
+    metrics = evaluate(model, x_te, y_te)          # ainoa kohta, jossa testifoldia käytetään
+    save_results("C2", k, metrics, model.count_params(), secs_head + secs_ft)
+    return metrics, (hist_head, hist_ft)
