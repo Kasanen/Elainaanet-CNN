@@ -1,6 +1,6 @@
 """Mallit A, B, C1 ja C2 (T07, T08, T10, T12).
 
-Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B, tiedoston lopussa).
+Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B) ja `build_c2` + `unfreeze_c2` (C2, tiedoston lopussa).
 """
 
 import keras
@@ -91,4 +91,52 @@ def build_b(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     model = keras.Sequential(layers, name="B")
     loss = "categorical_crossentropy" if mixup else "sparse_categorical_crossentropy"
     model.compile(optimizer=keras.optimizers.Adam(lr), loss=loss, metrics=["accuracy"])
+    return model
+
+
+def build_c2(input_shape=(128, 431, 1), n_classes=10, dropout=0.3, lr=1e-3, weights="imagenet"):
+    """Malli C2 (T12), vaihe 1: EfficientNetB0 (ImageNet-painot), vain pää koulutetaan.
+
+    Input (z-pisteytetty log-mel, 1 kanava) -> Rescaling(255/6, 127.5) -> 3 kanavaa
+    -> EfficientNetB0 (include_top=False, runko jäädytetty, training=False)
+    -> GlobalAveragePooling2D -> Dropout -> Dense(n_classes, softmax).
+    Rescaling vie z-pisteet (noin -3...3) EfficientNetin odottamalle alueelle 0...255
+    (Kerasin EfficientNet skaalaa ja normalisoi syötteen itse). Kertoimet ovat kiinteitä
+    vakioita, joten opetusdatan tilastoja ei käytetä uudelleen eikä synny datavuotoa.
+    `training=False` pitää rungon BatchNormin liukuvat tilastot ImageNetin arvoissa.
+    Käännetty: Adam(lr), sparse_categorical_crossentropy, accuracy. Hienosäätö: `unfreeze_c2`.
+    """
+    inputs = keras.Input(input_shape)
+    x = keras.layers.Rescaling(255 / 6, offset=127.5)(inputs)
+    x = keras.layers.Concatenate()([x, x, x])
+    base = keras.applications.EfficientNetB0(include_top=False, weights=weights,
+                                             input_shape=(input_shape[0], input_shape[1], 3))
+    base.trainable = False
+    x = base(x, training=False)
+    x = keras.layers.GlobalAveragePooling2D()(x)
+    x = keras.layers.Dropout(dropout)(x)
+    outputs = keras.layers.Dense(n_classes, activation="softmax")(x)
+
+    model = keras.Model(inputs, outputs, name="C2")
+    model.compile(optimizer=keras.optimizers.Adam(lr),
+                  loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+    return model
+
+
+def unfreeze_c2(model, n_layers=20, lr=1e-5):
+    """C2:n vaihe 2: avaa rungon viimeiset `n_layers` kerrosta ja käännä pienellä lr:llä.
+
+    BatchNormalization-kerrokset jäävät jäädytetyiksi (pienellä datalla niiden tilastojen
+    päivitys heikentäisi painoja). Käännös on tehtävä uudelleen, jotta `trainable`-muutos
+    tulee voimaan. Palauttaa saman mallin.
+    """
+    base = model.get_layer("efficientnetb0")
+    base.trainable = True
+    for layer in base.layers[:-n_layers]:
+        layer.trainable = False
+    for layer in base.layers:
+        if isinstance(layer, keras.layers.BatchNormalization):
+            layer.trainable = False
+    model.compile(optimizer=keras.optimizers.Adam(lr),
+                  loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     return model
