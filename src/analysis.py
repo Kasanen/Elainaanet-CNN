@@ -21,9 +21,10 @@ from src.data import ANIMAL_CLASSES
 MODELS = ["A", "B", "C1", "C2"]
 FOLDS = [1, 2, 3, 4, 5]
 ABLATIONS = ["none", "wave", "spec", "full"]   # T17: full = malli B
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"   # toimii mistä tahansa ajettuna
 
 
-def load_results(name, results_dir="results"):
+def load_results(name, results_dir=RESULTS_DIR):
     """Mallin `name` viisi tulostiedostoa yhdeksi DataFrameksi, rivi per foldi.
 
     Sarakkeet: fold, accuracy, macro_f1, params, train_seconds, y_true, y_pred (listat).
@@ -38,7 +39,7 @@ def load_results(name, results_dir="results"):
     return pd.DataFrame(rows)
 
 
-def summary_table(models=MODELS, results_dir="results"):
+def summary_table(models=MODELS, results_dir=RESULTS_DIR):
     """Päätaulukko: tarkkuus ja makro-F1 (keskiarvo ja keskihajonta viiden foldin yli),
     parametrien määrä ja koulutusaika per foldi (keskiarvo, sekunteina).
 
@@ -56,7 +57,7 @@ def summary_table(models=MODELS, results_dir="results"):
     return pd.DataFrame(rows).set_index("malli")
 
 
-def paired_diffs(a, b, metric="accuracy", results_dir="results"):
+def paired_diffs(a, b, metric="accuracy", results_dir=RESULTS_DIR):
     """Mallin b ja a ero foldeittain (b − a), koska kaikki mallit käyttävät samoja foldeja.
 
     Palauttaa DataFramen (fold, a, b, ero). Viidellä foldilla tilastollista testiä ei tehdä:
@@ -68,13 +69,13 @@ def paired_diffs(a, b, metric="accuracy", results_dir="results"):
     return out
 
 
-def _pooled(name, results_dir="results"):
+def _pooled(name, results_dir=RESULTS_DIR):
     """Kaikkien viiden testifoldin y_true ja y_pred peräkkäin (400 leikettä)."""
     r = load_results(name, results_dir)
     return (np.concatenate(r["y_true"].tolist()), np.concatenate(r["y_pred"].tolist()))
 
 
-def per_class_f1(models=MODELS, results_dir="results"):
+def per_class_f1(models=MODELS, results_dir=RESULTS_DIR):
     """Luokkakohtainen F1 jokaiselle mallille kaikista 400 testileikkeestä.
     Rivit = luokat (`ANIMAL_CLASSES`), sarakkeet = mallit."""
     data = {}
@@ -84,14 +85,14 @@ def per_class_f1(models=MODELS, results_dir="results"):
     return pd.DataFrame(data, index=ANIMAL_CLASSES)
 
 
-def pooled_confusion(name, results_dir="results"):
+def pooled_confusion(name, results_dir=RESULTS_DIR):
     """Confusion matrix viiden testifoldin summana (rivit = oikea luokka, sarakkeet = ennuste).
     Jokaisella rivillä on 40 leikettä (8 per foldi)."""
     y_true, y_pred = _pooled(name, results_dir)
     return confusion_matrix(y_true, y_pred, labels=range(len(ANIMAL_CLASSES)))
 
 
-def load_history(name, k, results_dir="results"):
+def load_history(name, k, results_dir=RESULTS_DIR):
     """Ajon k oppimiskäyrä (CSVLogger). C2:lla vaiheet head ja ft peräkkäin, sarake `stage`.
     Sarake `epoch` numeroidaan alusta 1, 2, ... (C2:lla jatkuvasti vaiheiden yli)."""
     hist = Path(results_dir) / "history"
@@ -109,7 +110,7 @@ def load_history(name, k, results_dir="results"):
     return h
 
 
-def ablation_table(results_dir="results"):
+def ablation_table(results_dir=RESULTS_DIR):
     """T17:n ablaatio (malli B, augmentaatiot): tarkkuus ja makro-F1 keskiarvo ± kh."""
     rows = []
     for setting in ABLATIONS:
