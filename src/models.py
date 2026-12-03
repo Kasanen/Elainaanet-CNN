@@ -5,6 +5,13 @@ Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B) ja `build_c2` + `unfreez
 
 import keras
 
+# T26:n valinta mallille A (T13 käyttää tätä): `build_a(**A_CONFIG)`. Vaiheittainen viritys
+# pelkällä validoinnilla (`tune_stages`, voittaja vain, jos ≥ 2,5 %-yks. parempi):
+# BatchNorm 0,617 -> 0,698 ja suodattimet 32–256 0,698 -> 0,725 valittiin; lr (1e-3) ja
+# eräkoko (32) pysyivät. Koulutus: enintään 100 epookkia, eräkoko 32 (`run_folds`-oletukset).
+# Ks. notebooks/T26_vahvempi_a.ipynb ja results/T26_a_viritys.csv.
+A_CONFIG = {"batchnorm": True, "filters": (32, 64, 128, 256)}
+
 
 def build_a(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64, lr=1e-3,
             batchnorm=False):
