@@ -56,8 +56,8 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 ## Vaihe 3: Lopulliset ajot ja analyysi (valmis su 6.12., koodi jäädytetään)
 
-- [ ] **T13** 5-fold-ajot: malli A
-  - vaatii: T07 · takaraja: su 6.12. · ottaja: Taif (Miskan luvalla 3.12.) · tila: työn alla
+- [x] **T13** 5-fold-ajot: malli A
+  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska (Taifin suostumuksella 3.12.) · tila: valmis
 - [x] **T14** 5-fold-ajot: malli B (paras konfiguraatio)
   - vaatii: T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [x] **T15** 5-fold-ajot: malli C1
@@ -66,10 +66,10 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
   - vaatii: T12 · takaraja: su 6.12. · ottaja: Elias · tila: valmis
 - [x] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
   - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
-- [ ] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
-  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: – · tila: vapaa
-- [ ] **T19** Virheanalyysi ja Grad-CAM
-  - vaatii: T18 · takaraja: su 6.12. · ottaja: – · tila: vapaa
+- [x] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
+  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
+- [x] **T19** Virheanalyysi ja Grad-CAM
+  - vaatii: T18 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
 
 ## Vaihe 4: Demo, raportti ja esitys (valmis ke 9.12.)
 
