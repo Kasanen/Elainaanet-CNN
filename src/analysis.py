@@ -5,7 +5,8 @@ kouluta tai viritä mitään, joten datavuotoa ei voi syntyä. Kaikki mallit on 
 foldeilla (`split(df, k)`), joten vertailu tehdään parittain fold kerrallaan.
 
 Funktiot: `load_results`, `summary_table`, `paired_diffs`, `per_class_f1`,
-`pooled_confusion`, `load_history` ja `ablation_table`. Notebook:
+`pooled_confusion`, `load_history` ja `ablation_table` (T18) sekä
+`predictions_table` ja `silence_ratio` (T19, virheanalyysi). Notebook:
 `notebooks/T18_vertailu.ipynb`.
 """
 
@@ -16,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import confusion_matrix, f1_score
 
-from src.data import ANIMAL_CLASSES
+from src.data import ANIMAL_CLASSES, split
 
 MODELS = ["A", "B", "C1", "C2"]
 FOLDS = [1, 2, 3, 4, 5]
@@ -119,3 +120,39 @@ def ablation_table(results_dir=RESULTS_DIR):
                      "tarkkuus": r["accuracy"].mean(), "tarkkuus_kh": r["accuracy"].std(),
                      "makro_f1": r["macro_f1"].mean(), "makro_f1_kh": r["macro_f1"].std()})
     return pd.DataFrame(rows).set_index("asetus")
+
+
+# --- T19: virheanalyysi -------------------------------------------------------------
+
+def predictions_table(df, models=MODELS, results_dir=RESULTS_DIR):
+    """Ennusteet leikkeittäin: rivi per (malli, testileike).
+
+    Tulostiedoston `y_true`/`y_pred` ovat testifoldin rivien järjestyksessä, jonka
+    `split(df, k)` palauttaa (kaikki mallit käyttävät sitä). Yhdistys tarkistetaan:
+    ValueError, jos `y_true` ei vastaa metadatan luokkia. Sarakkeet: malli, fold,
+    filename, src_file, target, oikea, ennuste_idx, ennuste, oikein.
+    """
+    rows = []
+    for name in models:
+        r = load_results(name, results_dir).set_index("fold")
+        for k in FOLDS:
+            test_df = split(df, k)[2]
+            y_true, y_pred = r.loc[k, "y_true"], r.loc[k, "y_pred"]
+            if list(test_df["target"]) != list(y_true):
+                raise ValueError(f"{name} fold {k}: y_true ei vastaa split(df, k):n testifoldia")
+            for (_, row), p in zip(test_df.iterrows(), y_pred):
+                rows.append({"malli": name, "fold": k, "filename": row["filename"],
+                             "src_file": row["src_file"], "target": row["target"],
+                             "oikea": ANIMAL_CLASSES[row["target"]], "ennuste_idx": int(p),
+                             "ennuste": ANIMAL_CLASSES[int(p)], "oikein": int(p) == row["target"]})
+    return pd.DataFrame(rows)
+
+
+def silence_ratio(path, top_db=40):
+    """Hiljaisuuden osuus leikkeestä (T03): niiden kehysten osuus (2048/512), joiden RMS on
+    yli `top_db` dB leikkeen voimakkainta kehystä hiljaisempi."""
+    import librosa
+    y, _ = librosa.load(path, sr=None, mono=True)
+    rms = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]
+    db = librosa.amplitude_to_db(rms, ref=np.max)
+    return float(np.mean(db < -top_db))
