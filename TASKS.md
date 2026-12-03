@@ -73,8 +73,8 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 ## Vaihe 4: Demo, raportti ja esitys (valmis ke 9.12.)
 
-- [ ] **T20** Gradio-demo parhaalla mallilla (paras selviää T18:ssa)
-  - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: työn alla
+- [x] **T20** Gradio-demo parhaalla mallilla (paras selviää T18:ssa)
+  - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [ ] **T21** Raportti (3–5 s): tavoite ja motivaatio, data ja esikäsittely, mallit ja perustelut, koulutus ja hyperparametrit, analyysi, haasteet ja epäonnistumiset, johtopäätökset ja jatkokehitysideat, työnjako
   - vaatii: T18, T19 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
 - [x] **T22** Tekoälyn käytön dokumentointi (kirjaa koko ajan, viimeistele raporttiin)
