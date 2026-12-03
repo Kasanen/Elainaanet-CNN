@@ -205,3 +205,42 @@ def frame_rms(wave_16k, n_frames=10):
     padded = np.pad(wave_16k, (0, max(0, (n_frames - 1) * FRAME_HOP_16K + FRAME_LEN_16K - len(wave_16k))))
     return np.array([np.sqrt(np.mean(padded[i * FRAME_HOP_16K:i * FRAME_HOP_16K + FRAME_LEN_16K] ** 2))
                      for i in range(n_frames)])
+
+
+# --- T20: demomalli ----------------------------------------------------------------------
+
+def c1_full_epochs(results_dir="results"):
+    """Demomallin epookkimäärä: T15:n viiden ajon parhaiden epookkien (pienin val_loss)
+    mediaani. Kaikilla 400 leikkeellä koulutettaessa validointifoldia ei ole, joten
+    EarlyStoppingia ei voi käyttää."""
+    import pandas as pd
+    best = [int(pd.read_csv(Path(results_dir) / "history" / f"C1_fold{k}.csv")["val_loss"].idxmin()) + 1
+            for k in range(1, 6)]
+    return int(np.median(best))
+
+
+def train_c1_full(df, emb, epochs, pooling=C1_POOLING, hidden=C1_HIDDEN, batch_size=32):
+    """T20: C1-demomalli kaikilla leikkeillä (sama asetus kuin T15, siemen 42).
+
+    Pooling ja standardointi kaikkien leikkeiden tilastoilla (vakioulottuvuudet jaetaan
+    ykkösellä, kuten `c1_fold_arrays`issa). Demomallia ei arvioida: sen tarkkuutta ei voi
+    mitata, koska kaikki data on opetuksessa. Raportoitu tarkkuus tulee T15:n 5 foldista.
+    Palauttaa (model, mean, std).
+    """
+    from src.models import build_c1
+    from src.train import set_seed
+    x = pool_embeddings(emb, pooling)
+    mean, std = x.mean(axis=0), x.std(axis=0)
+    std = np.where(std < 1e-6, 1.0, std)
+    set_seed()
+    model = build_c1(x.shape[1], hidden=hidden)
+    model.fit(((x - mean) / std).astype(np.float32), df["target"].to_numpy(),
+              epochs=epochs, batch_size=batch_size, verbose=0)
+    return model, mean.astype(np.float32), std.astype(np.float32)
+
+
+def predict_c1(model, mean, std, yamnet, wave_16k, pooling=C1_POOLING):
+    """Yhden leikkeen luokkatodennäköisyydet (10,): YAMNet -> pooling -> standardointi -> C1.
+    Sama ketju kuin T15:ssä (`build_yamnet_cache` + `c1_fold_arrays`)."""
+    x = pool_embeddings(embed(yamnet, wave_16k)[np.newaxis], pooling)
+    return model.predict(((x - mean) / std).astype(np.float32), verbose=0)[0]
