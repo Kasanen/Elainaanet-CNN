@@ -41,29 +41,31 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 - [x] **T07** Malli A (baseline-CNN), ajo kiinteillä foldeilla
   - vaatii: T04, T06 · takaraja: ma 30.11. · ottaja: Miska · tila: valmis
-- [ ] **T08** Malli B (regularisoitu CNN), ensimmäinen ajo
-  - vaatii: T05, T06 · takaraja: ma 30.11. · ottaja: – · tila: vapaa
+- [x] **T08** Malli B (regularisoitu CNN), ensimmäinen ajo
+  - vaatii: T05, T06 · takaraja: ma 30.11. · ottaja: Taif · tila: valmis
 - [x] **T09** YAMNet-upotukset kaikille leikkeille (16 kHz)
   - vaatii: T02 · takaraja: ma 30.11. · ottaja: Miska · tila: valmis
 - [x] **T10** Malli C1: luokitin YAMNet-upotusten päälle
   - vaatii: T06, T09 · takaraja: to 3.12. · ottaja: Miska · tila: valmis
-- [ ] **T11** KerasTuner-haku mallille B (10–15 kokeilua)
-  - vaatii: T08 · takaraja: to 3.12. · ottaja: – · tila: vapaa
-- [ ] **T12** Malli C2: EfficientNetB0 (pää ensin, sitten hienosäätö)
-  - vaatii: T04, T06 · takaraja: to 3.12. · ottaja: – · tila: vapaa
+- [x] **T11** KerasTuner-haku mallille B (10–15 kokeilua)
+  - vaatii: T08 · takaraja: to 3.12. · ottaja: Taif · tila: valmis
+- [x] **T12** Malli C2: EfficientNetB0 (pää ensin, sitten hienosäätö)
+  - vaatii: T04, T06 · takaraja: to 3.12. · ottaja: Veijo · tila: valmis
+- [x] **T26** Vahvempi malli A: BatchNorm ja koulutusasetukset (lr, eräkoko, koko), viritys vain validoinnilla; testifoldeja ei arvioida
+  - vaatii: T07 · takaraja: ke 2.12. · ottaja: Taif (Miskan luvalla 3.12.) · tila: valmis
 
 ## Vaihe 3: Lopulliset ajot ja analyysi (valmis su 6.12., koodi jäädytetään)
 
 - [ ] **T13** 5-fold-ajot: malli A
-  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska · tila: työn alla
-- [ ] **T14** 5-fold-ajot: malli B (paras konfiguraatio)
-  - vaatii: T11 · takaraja: su 6.12. · ottaja: – · tila: vapaa
-- [ ] **T15** 5-fold-ajot: malli C1
-  - vaatii: T10 · takaraja: su 6.12. · ottaja: – · tila: vapaa
-- [ ] **T16** 5-fold-ajot: malli C2
-  - vaatii: T12 · takaraja: su 6.12. · ottaja: – · tila: vapaa
-- [ ] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
-  - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: – · tila: vapaa
+  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska (Taifin suostumuksella 3.12.) · tila: työn alla
+- [x] **T14** 5-fold-ajot: malli B (paras konfiguraatio)
+  - vaatii: T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
+- [x] **T15** 5-fold-ajot: malli C1
+  - vaatii: T10 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
+- [x] **T16** 5-fold-ajot: malli C2
+  - vaatii: T12 · takaraja: su 6.12. · ottaja: Elias · tila: valmis
+- [x] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
+  - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [ ] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
   - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: – · tila: vapaa
 - [ ] **T19** Virheanalyysi ja Grad-CAM

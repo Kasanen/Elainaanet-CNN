@@ -208,3 +208,41 @@ def run_folds(build_fn, fold_data_fn, name, folds=(1, 2, 3, 4, 5), epochs=100,
                      "epochs": len(val_loss), "best_epoch": int(np.argmin(val_loss)) + 1,
                      "train_seconds": round(secs, 1)})
     return pd.DataFrame(rows)
+TRAIN_KEYS = ("batch_size", "epochs")   # tune_stages: nämä menevät koulutukselle, muut mallille
+
+
+def tune_stages(build_fn, fold_data_fn, name, base, stages, margin=0.025, folds=(1, 2, 3, 4, 5)):
+    """Vaiheittainen viritys VAIN validoinnilla (T26). Yksi muutos kerrallaan.
+
+    `base` on lähtöasetus (sanakirja; `batch_size` ja `epochs` menevät `validate_folds`ille,
+    muut `build_fn`:lle). `stages` on lista `(vaihe, {vaihtoehto: muutokset})`, jossa
+    ensimmäinen vaihtoehto on nykyinen asetus (yleensä `{}`). Jokainen vaihtoehto ajetaan
+    `validate_folds`-funktiolla (testifoldi heitetään pois).
+
+    Valintasääntö (sovittu ennen ajoja): vaiheen paras validointitarkkuuden keskiarvo
+    voittaa vain, jos se on vähintään `margin` parempi kuin vaiheen ensimmäinen
+    (nykyinen) vaihtoehto; muuten pidetään nykyinen, yksinkertaisempi asetus.
+    Palauttaa (lopullinen asetus, DataFrame kaikista ajoista, DataFrame vaiheiden valinnoista).
+    """
+    import pandas as pd
+
+    config, runs, choices = dict(base), [], []
+    for stage, options in stages:
+        means = {}
+        for option, changes in options.items():
+            cfg = {**config, **changes}
+            build_kw = {k: v for k, v in cfg.items() if k not in TRAIN_KEYS}
+            train_kw = {k: v for k, v in cfg.items() if k in TRAIN_KEYS}
+            r = validate_folds(lambda: build_fn(**build_kw), fold_data_fn, name, folds=folds, **train_kw)
+            r.insert(0, "option", option)
+            r.insert(0, "stage", stage)
+            runs.append(r)
+            means[option] = r["val_acc"].mean()
+            print(f"{stage} / {option}: val_acc {means[option]:.3f} ± {r['val_acc'].std():.3f}", flush=True)
+        current = next(iter(options))
+        best = max(means, key=means.get)
+        chosen = best if means[best] - means[current] >= margin else current
+        config = {**config, **options[chosen]}
+        choices.append({"stage": stage, "chosen": chosen, "current": current, "best": best,
+                        "current_acc": means[current], "best_acc": means[best]})
+    return config, pd.concat(runs, ignore_index=True), pd.DataFrame(choices)

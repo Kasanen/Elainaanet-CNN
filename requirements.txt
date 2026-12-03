@@ -2,7 +2,9 @@
 tensorflow>=2.16
 keras>=3.0
 tensorflow-hub        # YAMNet (hub.load, ei hub.KerasLayer)
+setuptools<81         # tensorflow-hub tarvitsee pkg_resources-moduulin, joka poistui setuptools 81:ssä
 keras-tuner           # T11
+tensorboard           # keras-tuner tuo sen aina TF-backendillä; TF 2.21 ei enää asenna sitä
 
 # Ääni ja data
 librosa
