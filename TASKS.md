@@ -52,12 +52,12 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 - [x] **T12** Malli C2: EfficientNetB0 (pää ensin, sitten hienosäätö)
   - vaatii: T04, T06 · takaraja: to 3.12. · ottaja: Veijo · tila: valmis
 - [ ] **T26** Vahvempi malli A: BatchNorm ja koulutusasetukset (lr, eräkoko, koko), viritys vain validoinnilla; testifoldeja ei arvioida
-  - vaatii: T07 · takaraja: ke 2.12. · ottaja: Miska · tila: työn alla
+  - vaatii: T07 · takaraja: ke 2.12. · ottaja: Taif (Miskan luvalla 3.12.) · tila: työn alla
 
 ## Vaihe 3: Lopulliset ajot ja analyysi (valmis su 6.12., koodi jäädytetään)
 
 - [ ] **T13** 5-fold-ajot: malli A
-  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska · tila: työn alla
+  - vaatii: T07 · takaraja: su 6.12. · ottaja: Taif (Miskan luvalla 3.12.) · tila: työn alla
 - [x] **T14** 5-fold-ajot: malli B (paras konfiguraatio)
   - vaatii: T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [x] **T15** 5-fold-ajot: malli C1
