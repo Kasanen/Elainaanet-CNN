@@ -1,4 +1,4 @@
-"""YAMNet-upotukset (T09) ja niiden data ja vertailu mallille C1 (T10).
+"""YAMNet-upotukset (T09), niiden data ja vertailu mallille C1 (T10) ja kehysanalyysi (T19).
 
 C1 käyttää YAMNetin omaa esikäsittelyä (16 kHz:n mono-aaltomuoto), ei T04:n
 log-meliä (PLAN.md:n poikkeus). YAMNet on jäädytetty esikoulutettu malli, joten
@@ -184,3 +184,24 @@ def final_run_c1(df, emb, k, pooling=C1_POOLING, hidden=C1_HIDDEN, epochs=C1_EPO
     metrics = evaluate(model, x_te, y_te)          # ainoa kohta, jossa testifoldia käytetään
     save_results("C1", k, metrics, model.count_params(), secs)
     return metrics, history
+
+
+# --- T19: C1:n kehysanalyysi ------------------------------------------------------------
+
+FRAME_HOP_16K = 7680      # YAMNetin kehyksen hyppy 0,48 s
+FRAME_LEN_16K = 15360     # kehyksen pituus 0,96 s
+
+
+def max_pool_frame_share(emb_clip):
+    """C1:n max-pooling (T10): kuinka suuri osa 1024 ulottuvuudesta saa maksiminsa kustakin
+    kehyksestä. Syöte (kehykset, 1024), tulos (kehykset,), summa 1. Kertoo, mistä aikakohdista
+    C1:n syöte käytännössä tulee (Grad-CAMin korvike, koska C1 ei ole CNN)."""
+    winners = emb_clip.argmax(axis=0)
+    return np.bincount(winners, minlength=emb_clip.shape[0]) / emb_clip.shape[1]
+
+
+def frame_rms(wave_16k, n_frames=10):
+    """Aaltomuodon RMS YAMNetin kehyksissä (0,96 s ikkuna, 0,48 s hyppy), puuttuva loppu nollia."""
+    padded = np.pad(wave_16k, (0, max(0, (n_frames - 1) * FRAME_HOP_16K + FRAME_LEN_16K - len(wave_16k))))
+    return np.array([np.sqrt(np.mean(padded[i * FRAME_HOP_16K:i * FRAME_HOP_16K + FRAME_LEN_16K] ** 2))
+                     for i in range(n_frames)])
