@@ -7,12 +7,12 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | Jäsen | Kirjauksia | Aikaväli |
 | --- | --- | --- |
 | Elias | 6 | 25.11.2026–03.12.2026 |
-| Miska | 44 | 26.11.2026–03.12.2026 |
+| Miska | 45 | 26.11.2026–03.12.2026 |
 | Taif | 30 | 30.11.2026–03.12.2026 |
 | Veijo | 14 | 24.11.2026–02.12.2026 |
-| **Yhteensä** | **94** | |
+| **Yhteensä** | **95** | |
 
-**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (44), Claude Code (15), Claude Code (Opus 5.5) (33), Claude Code (Sonnet 5.5) (2)
+**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (45), Claude Code (15), Claude Code (Opus 5.5) (33), Claude Code (Sonnet 5.5) (2)
 
 **Tehtävät, joissa tekoälyä käytettiin:**
 
@@ -101,6 +101,7 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | 03.12.2026 | Miska | T19 | Claude (Opus 5.5) | Ehdota T19:n rakenne ja kirjoita koodi ja notebook | Miska hyväksyi suositukset: virheanalyysi kaikille malleille tulostiedostoista ja metadatasta, Grad-CAM vain A:lle (mallit tällä koneella), C1:lle kehysanalyysi Grad-CAMin sijaan. Claude kirjoitti `predictions_table` ja `silence_ratio` (`src/analysis.py`), `src/gradcam.py` (`grad_cam`, kerros kerrallaan, koska Keras 3:n ladatulle Sequential-mallille ei voi rakentaa välikerrosmallia) ja `max_pool_frame_share` + `frame_rms` (`src/yamnet.py`), sekä notebookin `notebooks/T19_virheanalyysi.ipynb` tulosteineen ja kuvat `report/kuvat/T19_*.png`. Tarkistettu: ennusteiden yhdistys leikkeisiin (`y_true` = metadata), Grad-CAMin todennäköisyydet = `predict`. Havainnot luvuista: 9 leikettä väärin kaikilla, C1:n virheissä hiljaisuutta 0,37 vs. 0,17, C1:n max-pooling poimii 46,4 % arvoista hiljaisista kehyksistä virheissä, A:n Grad-CAM painottaa virheissä hiljaisuutta (20,5 % vs. 12,2 %), fold 1 vaikea vain A:lle. |
 | 03.12.2026 | Miska | T19 | Claude (Opus 5.5) | `/valmis`: merkitse T19 valmiiksi, avaa PR ja yhdistä | Claude päivitti `TASKS.md`:n (T19 `[x]`, `tila: valmis`), lisäsi tämän rivin, ajoi `scripts/check_project.py`:n (ei virheitä), avasi PR:n ja yhdisti sen Miskan pyynnöstä. Miska vahvisti, että tehtävä on valmis ja että hän osaa selittää koodin ja havainnot. |
 | 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | Viimeistele T22 | Claude yhdisti mainin T22-haaraan (`logs/miska.md`: kaikki 43 riviä säilytetty aikajärjestyksessä), täydensi raportin luvun (ajoympäristöt mallikohtaisesti T18:sta, lopullisen A:n testi vs. validointi, uudet moduulit, kirjausmäärät liitteeseen) ja siirsi sen kansioon `report/luvut/`, koska `check_project.py` piti pelkkää lukua `report/`-kansiossa valmiina raporttina. Yksi kohta ("itsenäisesti" tehdyt tehtävät) jäi ryhmän vahvistettavaksi. AI-liite generoitu uudelleen. |
+| 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | `/valmis`: merkitse T22 valmiiksi, avaa PR ja yhdistä | Claude päivitti `TASKS.md`:n (T22 `[x]`, `tila: valmis`), lisäsi tämän rivin, generoi AI-liitteen uudelleen, ajoi `scripts/check_project.py`:n (ei virheitä), avasi PR:n ja yhdisti sen Miskan pyynnöstä. Miska vahvisti, että tehtävä on valmis. Liite generoidaan vielä T24:ssä; "itsenäisesti"-kohta jää ryhmän vahvistettavaksi. |
 
 ## Taif
 
