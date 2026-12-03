@@ -66,8 +66,8 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
   - vaatii: T12 · takaraja: su 6.12. · ottaja: Elias · tila: valmis
 - [x] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
   - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
-- [ ] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
-  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: työn alla
+- [x] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
+  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
 - [ ] **T19** Virheanalyysi ja Grad-CAM
   - vaatii: T18 · takaraja: su 6.12. · ottaja: – · tila: vapaa
 
