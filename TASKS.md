@@ -56,8 +56,8 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 ## Vaihe 3: Lopulliset ajot ja analyysi (valmis su 6.12., koodi jäädytetään)
 
-- [ ] **T13** 5-fold-ajot: malli A
-  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska (Taifin suostumuksella 3.12.) · tila: työn alla
+- [x] **T13** 5-fold-ajot: malli A
+  - vaatii: T07 · takaraja: su 6.12. · ottaja: Miska (Taifin suostumuksella 3.12.) · tila: valmis
 - [x] **T14** 5-fold-ajot: malli B (paras konfiguraatio)
   - vaatii: T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
 - [x] **T15** 5-fold-ajot: malli C1
