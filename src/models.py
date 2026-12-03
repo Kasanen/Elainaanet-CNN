@@ -13,6 +13,9 @@ def build_a(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     len(filters) × [Conv2D(f, 3×3, relu, same) -> MaxPool(2×2)] -> GlobalAveragePooling2D
     -> Dense(dense, relu) -> Dense(n_classes, softmax).
     `batchnorm=True` (T26): Conv2D ilman aktivointia -> BatchNormalization -> ReLU -> MaxPool.
+    BatchNormin momentum on 0,9 (Kerasin oletus 0,99): opetusdatassa on vain noin 8 erää
+    per epookki, joten oletuksella liukuvat keskiarvot eivät ehdi asettua ennen kuin
+    EarlyStopping pysäyttää (T26:n diagnoosi foldilla k = 1, vain validointi).
     Ei Dropoutia, L2:ta eikä augmentaatiota (ne ovat mallissa B). GlobalAveragePooling
     Flattenin sijaan: Flatten antaisi noin 1,7 miljoonaa parametria ensimmäiseen
     Dense-kerrokseen, kun opetusleikkeitä on 240.
@@ -24,7 +27,7 @@ def build_a(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), 
     for f in filters:
         if batchnorm:
             layers += [keras.layers.Conv2D(f, 3, padding="same"),
-                       keras.layers.BatchNormalization(),
+                       keras.layers.BatchNormalization(momentum=0.9),
                        keras.layers.Activation("relu")]
         else:
             layers.append(keras.layers.Conv2D(f, 3, padding="same", activation="relu"))
