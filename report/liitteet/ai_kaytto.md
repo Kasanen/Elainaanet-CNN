@@ -7,12 +7,12 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | Jäsen | Kirjauksia | Aikaväli |
 | --- | --- | --- |
 | Elias | 2 | 25.11.2026–25.11.2026 |
-| Miska | 28 | 26.11.2026–03.12.2026 |
+| Miska | 29 | 26.11.2026–03.12.2026 |
 | Taif | 28 | 30.11.2026–02.12.2026 |
 | Veijo | 14 | 24.11.2026–02.12.2026 |
-| **Yhteensä** | **72** | |
+| **Yhteensä** | **73** | |
 
-**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (28), Claude Code (14), Claude Code (Opus 5.5) (28), Claude Code (Sonnet 5.5) (2)
+**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (29), Claude Code (14), Claude Code (Opus 5.5) (28), Claude Code (Sonnet 5.5) (2)
 
 **Tehtävät, joissa tekoälyä käytettiin:**
 
@@ -76,6 +76,7 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | 27.11.2026 | Miska | T07 | Claude (Opus 5.5) | Pidä `lr_patience=5` ja viimeistele T07 | Miska päätti Clauden ehdotuksesta pitää T06:n oletuksen (`lr_patience=5`), koska `lr_patience=10`:n parannus (+0,03) ei ollut selvä ja oma asetus A:lle heikentäisi vertailun reiluutta. Claude lisäsi `src/train.py`:hen funktion `validate_folds` (vain validointi viidellä ajolla, testiosa heitetään pois, ei tiedostoja) ja notebookiin osion 4 (viiden foldin vertailu, tulos `results/T07_a_validointi.csv`, havainnot). Koko notebook ajettu läpi: luvut samat kuin erillisissä ajoissa (0,565 ± 0,068 ja 0,597 ± 0,093), `models/`- ja `results/history/`-kansioita ei syntynyt. 70 %:n kynnyksestä päättää ryhmä T13:n jälkeen (PLAN.md:tä ei muutettu). |
 | 27.11.2026 | Miska | T07 | Claude (Opus 5.5) | `/valmis`: merkitse T07 valmiiksi ja avaa PR | Claude päivitti `TASKS.md`:n (T07 `[x]`, `tila: valmis`), lisäsi tämän rivin, ajoi `scripts/check_project.py`:n (ei virheitä) ja avasi PR:n. Miska vahvisti, että tehtävä on valmis ja että hän osaa selittää koodin. |
 | 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | Tarkista tila mainissa ja jatka T22:ta | Claude tallensi pushaamattoman T26-commitin (Taif oli ottanut T26:n ja T13:n Miskan luvalla) paikalliseen haaraan `T26-miska-varmuus` pakottamatta pushia, kertoi korjatun BatchNormin keskeneräisen viritysajon tuloksen (vaihe 1: ilman BatchNormia 0,565, BatchNorm momentum 0,9 0,688; vain validointi), yhdisti mainin T22-haaraan ja generoi AI-liitteen uudelleen (71 riviä, ei varoituksia). Huom: Miskan T13- ja T26-lokirivit (2 + 2) ovat vielä haaroissa eivätkä mainissa. |
+| 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | Kirjoita luonnos raportin lukuun "Tekoälyn käytön dokumentointi" | Claude luki kaikkien jäsenten AI-lokit ja kirjoitti luonnoksen `report/ai_kaytto_luku.md` (työkalut ja kirjaustapa, käyttökohteet, valvonta, havaitut virheet ja rajoitukset, yhteenveto). Luvut ja esimerkit on otettu lokeista; avoimet kohdat merkitty hakasulkeisiin. Ryhmän pitää tarkistaa teksti. |
 
 ## Taif
 
