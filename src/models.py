@@ -5,22 +5,40 @@ Funktiot: `build_a` (A), `build_c1` (C1), `build_b` (B) ja `build_c2` + `unfreez
 
 import keras
 
+# T26:n valinta mallille A (T13 käyttää tätä): `build_a(**A_CONFIG)`. Vaiheittainen viritys
+# pelkällä validoinnilla (`tune_stages`, voittaja vain, jos ≥ 2,5 %-yks. parempi):
+# BatchNorm 0,617 -> 0,698 ja suodattimet 32–256 0,698 -> 0,725 valittiin; lr (1e-3) ja
+# eräkoko (32) pysyivät. Koulutus: enintään 100 epookkia, eräkoko 32 (`run_folds`-oletukset).
+# Ks. notebooks/T26_vahvempi_a.ipynb ja results/T26_a_viritys.csv.
+A_CONFIG = {"batchnorm": True, "filters": (32, 64, 128, 256)}
 
-def build_a(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64, lr=1e-3):
-    """Malli A (T07): baseline-CNN log-mel-spektrogrammeille.
+
+def build_a(input_shape=(128, 431, 1), n_classes=10, filters=(16, 32, 64, 128), dense=64, lr=1e-3,
+            batchnorm=False):
+    """Malli A (T07, T26): baseline-CNN log-mel-spektrogrammeille.
 
     len(filters) × [Conv2D(f, 3×3, relu, same) -> MaxPool(2×2)] -> GlobalAveragePooling2D
     -> Dense(dense, relu) -> Dense(n_classes, softmax).
-    Ei BatchNormia, Dropoutia eikä L2:ta (ne ja augmentaatio ovat mallissa B), jotta A:n ja
-    B:n ero mittaa niiden vaikutusta. GlobalAveragePooling Flattenin sijaan: Flatten antaisi
-    noin 1,7 miljoonaa parametria ensimmäiseen Dense-kerrokseen, kun opetusleikkeitä on 240.
+    `batchnorm=True` (T26): Conv2D ilman aktivointia -> BatchNormalization -> ReLU -> MaxPool.
+    BatchNormin momentum on 0,9 (Kerasin oletus 0,99): opetusdatassa on vain noin 8 erää
+    per epookki, joten oletuksella liukuvat keskiarvot eivät ehdi asettua ennen kuin
+    EarlyStopping pysäyttää (T26:n diagnoosi foldilla k = 1, vain validointi).
+    Ei Dropoutia, L2:ta eikä augmentaatiota (ne ovat mallissa B). GlobalAveragePooling
+    Flattenin sijaan: Flatten antaisi noin 1,7 miljoonaa parametria ensimmäiseen
+    Dense-kerrokseen, kun opetusleikkeitä on 240.
+    Oletusarvot ovat ensimmäinen A (T07). Lopullinen A on `build_a(**A_CONFIG)`.
     Syöte tulee `src.data.fold_arrays`-funktiosta. Käännetty: Adam(lr),
     sparse_categorical_crossentropy, accuracy.
     """
     layers = [keras.Input(input_shape)]
     for f in filters:
-        layers += [keras.layers.Conv2D(f, 3, padding="same", activation="relu"),
-                   keras.layers.MaxPooling2D(2)]
+        if batchnorm:
+            layers += [keras.layers.Conv2D(f, 3, padding="same"),
+                       keras.layers.BatchNormalization(momentum=0.9),
+                       keras.layers.Activation("relu")]
+        else:
+            layers.append(keras.layers.Conv2D(f, 3, padding="same", activation="relu"))
+        layers.append(keras.layers.MaxPooling2D(2))
     layers += [keras.layers.GlobalAveragePooling2D(),
                keras.layers.Dense(dense, activation="relu"),
                keras.layers.Dense(n_classes, activation="softmax")]
