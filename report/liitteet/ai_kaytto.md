@@ -7,12 +7,12 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | Jäsen | Kirjauksia | Aikaväli |
 | --- | --- | --- |
 | Elias | 2 | 25.11.2026–25.11.2026 |
-| Miska | 29 | 26.11.2026–03.12.2026 |
+| Miska | 30 | 26.11.2026–03.12.2026 |
 | Taif | 28 | 30.11.2026–02.12.2026 |
 | Veijo | 14 | 24.11.2026–02.12.2026 |
-| **Yhteensä** | **73** | |
+| **Yhteensä** | **74** | |
 
-**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (29), Claude Code (14), Claude Code (Opus 5.5) (28), Claude Code (Sonnet 5.5) (2)
+**Työkalut (kuten lokeihin kirjattu):** Claude (Opus 5.5) (30), Claude Code (14), Claude Code (Opus 5.5) (28), Claude Code (Sonnet 5.5) (2)
 
 **Tehtävät, joissa tekoälyä käytettiin:**
 
@@ -30,11 +30,13 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | T10 | Miska |
 | T11 | Taif |
 | T12 | Veijo |
+| T13 | Miska |
 | T14 | Taif |
 | T15 | Taif |
 | T17 | Taif |
 | T22 | Miska |
 | T25 | Miska |
+| T26 | Miska |
 | muu (ei T-numeroa) | Taif, Veijo |
 
 ## Elias
@@ -77,6 +79,7 @@ Tämä liite on koottu ryhmän jäsenten AI-lokeista (`logs/*.md`) komennolla `p
 | 27.11.2026 | Miska | T07 | Claude (Opus 5.5) | `/valmis`: merkitse T07 valmiiksi ja avaa PR | Claude päivitti `TASKS.md`:n (T07 `[x]`, `tila: valmis`), lisäsi tämän rivin, ajoi `scripts/check_project.py`:n (ei virheitä) ja avasi PR:n. Miska vahvisti, että tehtävä on valmis ja että hän osaa selittää koodin. |
 | 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | Tarkista tila mainissa ja jatka T22:ta | Claude tallensi pushaamattoman T26-commitin (Taif oli ottanut T26:n ja T13:n Miskan luvalla) paikalliseen haaraan `T26-miska-varmuus` pakottamatta pushia, kertoi korjatun BatchNormin keskeneräisen viritysajon tuloksen (vaihe 1: ilman BatchNormia 0,565, BatchNorm momentum 0,9 0,688; vain validointi), yhdisti mainin T22-haaraan ja generoi AI-liitteen uudelleen (71 riviä, ei varoituksia). Huom: Miskan T13- ja T26-lokirivit (2 + 2) ovat vielä haaroissa eivätkä mainissa. |
 | 03.12.2026 | Miska | T22 | Claude (Opus 5.5) | Kirjoita luonnos raportin lukuun "Tekoälyn käytön dokumentointi" | Claude luki kaikkien jäsenten AI-lokit ja kirjoitti luonnoksen `report/ai_kaytto_luku.md` (työkalut ja kirjaustapa, käyttökohteet, valvonta, havaitut virheet ja rajoitukset, yhteenveto). Luvut ja esimerkit on otettu lokeista; avoimet kohdat merkitty hakasulkeisiin. Ryhmän pitää tarkistaa teksti. |
+| 03.12.2026 | Miska | T22 (T26/T13-viestintä) | Claude (Opus 5.5) | Kirjoita viesti Taifille GitHubiin | Claude avasi issuen #36 (`@taifjalo`): korjatun BatchNormin keskeneräisen viritysajon tulokset (vaihe 1: 0,565 vs. 0,688; sama asetus 0,688 / 0,685, ei täysin deterministinen), hylätty v1-ajo CSV:nä ja kysymys siitä, käyttääkö Taif T13:ssa haaraa `T13-malli-a-5fold` (Miskan lokirivit). |
 
 ## Taif
 
