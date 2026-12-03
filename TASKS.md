@@ -66,19 +66,19 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
   - vaatii: T12 · takaraja: su 6.12. · ottaja: Elias · tila: valmis
 - [x] **T17** Ablaatio mallille B (4 augmentaatioasetusta × 5 foldia)
   - vaatii: T05, T11 · takaraja: su 6.12. · ottaja: Taif · tila: valmis
-- [ ] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
-  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: työn alla
-- [ ] **T19** Virheanalyysi ja Grad-CAM
-  - vaatii: T18 · takaraja: su 6.12. · ottaja: – · tila: vapaa
+- [x] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
+  - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
+- [x] **T19** Virheanalyysi ja Grad-CAM
+  - vaatii: T18 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
 
 ## Vaihe 4: Demo, raportti ja esitys (valmis ke 9.12.)
 
-- [ ] **T20** Gradio-demo parhaalla mallilla (paras selviää T18:ssa)
-  - vaatii: T18 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
+- [x] **T20** Gradio-demo parhaalla mallilla (paras selviää T18:ssa)
+  - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [ ] **T21** Raportti (3–5 s): tavoite ja motivaatio, data ja esikäsittely, mallit ja perustelut, koulutus ja hyperparametrit, analyysi, haasteet ja epäonnistumiset, johtopäätökset ja jatkokehitysideat, työnjako
   - vaatii: T18, T19 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
-- [ ] **T22** Tekoälyn käytön dokumentointi (kirjaa koko ajan, viimeistele raporttiin)
-  - vaatii: – · takaraja: ke 9.12. · ottaja: Miska · tila: työn alla
+- [x] **T22** Tekoälyn käytön dokumentointi (kirjaa koko ajan, viimeistele raporttiin)
+  - vaatii: – · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [ ] **T23** Esitysdiat (10–15 min) ja harjoitusesitys, kaikki puhuvat. Jokainen esittelee vähintään yhden osan, jonka hän on itse toteuttanut
   - vaatii: T18 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
 
