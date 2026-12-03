@@ -69,7 +69,7 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 - [x] **T18** Vertailunotebook: taulukot, confusion matrixit, oppimiskuvaajat
   - vaatii: T13, T14, T15, T16 · takaraja: su 6.12. · ottaja: Miska · tila: valmis
 - [ ] **T19** Virheanalyysi ja Grad-CAM
-  - vaatii: T18 · takaraja: su 6.12. · ottaja: – · tila: vapaa
+  - vaatii: T18 · takaraja: su 6.12. · ottaja: Miska · tila: työn alla
 
 ## Vaihe 4: Demo, raportti ja esitys (valmis ke 9.12.)
 
