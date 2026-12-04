@@ -84,8 +84,10 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 ## Vaihe 5: Puskuri ja palautus
 
-- [ ] **T24** Notebookit `.ipynb`- ja `.html`-muodossa, uudelleenkoulutusohje ja palautuksen tarkistuslista
+- [ ] **T24** Palautuksen tarkistuslista. Notebookien `.html`-versiot ja README:n uudelleenkoulutusohje tehdään T27:ssä; tässä vain tarkistetaan, että ne ovat ajan tasalla (vie `.html` uudelleen, jos notebook on muuttunut T27:n jälkeen)
   - vaatii: kaikki · takaraja: to 10.12. (palautus pe 11.12.) · ottaja: – · tila: vapaa
+- [ ] **T27** Notebookien `.html`-versiot ja README:n uudelleenkoulutusohje (T24:stä erotettu osa, ei odota raporttia eikä dioja)
+  - vaatii: T03, T07–T19, T26 · takaraja: su 6.12. · ottaja: Elias · tila: työn alla
 
 ---
 
