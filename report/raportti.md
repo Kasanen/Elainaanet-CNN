@@ -18,7 +18,7 @@ Asetimme ennen ajoja mitattavat tavoitteet (`PLAN.md`): mallin A tarkkuus ≥ 70
 
 **Esikäsittely (A, B, C2).** Log-mel-spektrogrammi: 128 mel-kaistaa, ikkuna 2048 ja hyppy 512 näytettä, eli syöte 128 × 431. Spektrogrammit lasketaan kerran välimuistiin, ja normalisoinnin tilastot lasketaan vain opetusfoldeista (`fit_normalizer`, T04). **C1** käyttää YAMNetin omaa esikäsittelyä (16 kHz:n aaltomuoto), mikä on suunnitelmassa sovittu poikkeus.
 
-**Augmentaatio (vain opetusdatalle, malli B).** Aaltomuodossa aikasiirto täyttämällä (ei kierrättämällä, jotta ääni ei katkea), voimakkuus ±6 dB, kohina SNR 10–30 dB, pieni venytys (0,9–1,1) ja sävelkorkeus ±1 puolisävel; spektrogrammissa SpecAugment (2 taajuus- ja 2 aikamaskia). Augmentaatio siirrettiin log-melistä aaltomuotoon opettajan vinkistä (`PLAN.md`:n muutosloki 30.11.), joten log-mel lasketaan B:lle joka epookilla uudelleen (T05). **[Tarkistaa: Veijo]**
+**Augmentaatio (vain opetusdatalle, malli B).** Aaltomuodossa aikasiirto täyttämällä (ei kierrättämällä, jotta ääni ei katkea), voimakkuus ±6 dB, kohina SNR 10–30 dB, pieni venytys (0,9–1,1) ja sävelkorkeus ±1 puolisävel; spektrogrammissa SpecAugment (2 taajuus- ja 2 aikamaskia). Augmentaatio siirrettiin log-melistä aaltomuotoon opettajan vinkistä (`PLAN.md`:n muutosloki 30.11.), joten log-mel lasketaan B:lle joka epookilla uudelleen (T05).
 
 **Datan erikoisuus.** EDA:ssa (T03) löytyi kaksi lähdeäänitettä (`src_file` 134049 ja 234879), joista on leikattu sekä kana- että kukkoleikkeitä eri foldeihin (5 leikettä). Pidimme viralliset foldit ja tarkastelimme leikkeitä virheanalyysissä (luku 5).
 
@@ -37,7 +37,7 @@ Asetimme ennen ajoja mitattavat tavoitteet (`PLAN.md`): mallin A tarkkuus ≥ 70
 
 **C1:ssä** YAMNet ajetaan mallin ulkopuolella (`hub.load`, koska `hub.KerasLayer` ei toimi Keras 3:ssa) ja upotukset tallennetaan kerran. Max-pooling valittiin validoinnissa keskiarvon sijaan, ja piilokerros jätettiin pois, koska se ei parantanut tulosta mutta lisäsi parametreja noin 25-kertaisesti (T09, T10).
 
-**C2:ssa** z-pisteytetty spektrogrammi skaalataan EfficientNetin syötealueelle ja monistetaan kolmeksi kanavaksi. Koulutus on kaksivaiheinen: ensin vain uusi pää (lr 1e-3), sitten rungon 20 viimeistä kerrosta avataan (lr 1e-5). Augmentaatio jätettiin pois, koska validointi oli ilman sitä parempi (0,725 vs. 0,650) (T12). **[Tarkistaa: Veijo]**
+**C2:ssa** z-pisteytetty spektrogrammi skaalataan EfficientNetin syötealueelle ja monistetaan kolmeksi kanavaksi. Koulutus on kaksivaiheinen: ensin vain uusi pää (lr 1e-3), sitten rungon 20 viimeistä kerrosta avataan (lr 1e-5). Augmentaatio jätettiin pois, koska validointi oli ilman sitä parempi (0,725 vs. 0,650) (T12).
 
 ## 4. Koulutus ja hyperparametrit
 
@@ -85,7 +85,7 @@ Taulukossa on testitulokset viidestä foldista (keskiarvo ± keskihajonta; 400 t
 - **Ympäristöt.** Lopulliset ajot tehtiin eri koneilla (A TF 2.22-rc CPU, B TF 2.21 CPU, C1 CPU, C2 TF 2.22 GPU). Siemen ei takaa samoja lukuja eri ympäristöissä, eivätkä koulutusajat ole vertailukelpoisia (T18).
 - **BatchNormin momentum** (luku 4) vei yhden viritysajon: ensimmäinen T26-ajo hylättiin ja ajettiin uudelleen.
 - **Muisti.** B:n ajo k = 5 kaatui kolme kertaa muistin loppumiseen, kun koneella oli muita raskaita ohjelmia; ajo onnistui neljännellä yrityksellä (T14). **[Tarkistaa: Taif]**
-- **C2** jäi alle odotusten, ja CPU:lla koulutus kesti noin 64 min per foldi, joten lopulliset ajot tehtiin GPU:lla (T12, T16). **[Tarkistaa: Veijo, Elias]**
+- **C2** jäi alle odotusten, ja CPU:lla koulutus kesti noin 64 min per foldi, joten lopulliset ajot tehtiin GPU:lla (T12, T16). **[Tarkistaa: Elias]**
 - **[Kirjoittaa: kaikki]** Muut haasteet omista tehtävistä (esim. yhteistyö ja git, Colab).
 
 ## 7. Johtopäätökset ja jatkokehitys
@@ -107,7 +107,7 @@ Työ jaettiin tehtäviin (`TASKS.md`), jotka jokainen varasi itselleen ja vei ma
 | Elias | Repo ja työnkulku (T01), C2:n 5-fold-ajot (T16) **[Tarkistaa: Elias]** |
 | Miska | Data ja jako (T02, T03), esikäsittely (T04), koulutuskoodi (T06), malli A (T07, T13), YAMNet ja C1 (T09, T10), vertailu, virheanalyysi ja demo (T18–T20), AI-dokumentointi (T22), tarkistusskripti (T25), raportin kokoaminen (T21) |
 | Taif | Malli B (T08), KerasTuner (T11), B:n ja C1:n 5-fold-ajot (T14, T15), ablaatio (T17), vahvempi A (T26) |
-| Veijo | Augmentaatio ja PyDataset (T05), malli C2 (T12), suunnitelma ja työnkulun komennot **[Tarkistaa: Veijo]** |
+| Veijo | Augmentaatio ja PyDataset (T05), malli C2 (T12), suunnitelma ja työnkulun seuraaminen |
 
 Esitys (T23) ja palautuksen viimeistely (T24): **[täydennetään]**.
 
@@ -115,7 +115,7 @@ Esitys (T23) ja palautuksen viimeistely (T24): **[täydennetään]**.
 - **Elias:** **[Kirjoittaa: Elias, 2–3 lausetta]**
 - **Miska:** Opin, että datavuodon estäminen on rakennettava jakoon ja esikäsittelyyn alusta asti, ja että suurin houkutus tulee vasta, kun testitulos jää alle tavoitteen: mallia A ei saanut virittää testin perusteella, vaan vahvistus piti tehdä validoinnilla ja kertoa avoimesti. Yllätyin siitä, kuinka herkkä tulos oli ympäristölle ja pienille yksityiskohdille, kuten BatchNormin momentumille ja TensorFlow-versiolle. Opin myös, että äänelle esikoulutettu malli voitti selvästi kuvilla esikoulutetun, ja että virheanalyysi ja Grad-CAM paljastivat hiljaisuuden virhelähteeksi, jota pelkkä tarkkuus ei näyttänyt.
 - **Taif:** **[Kirjoittaa: Taif, 2–3 lausetta]**
-- **Veijo:** **[Kirjoittaa: Veijo, 2–3 lausetta]**
+- **Veijo:** Ymmärsin augmentaation virheet ja tärkeyden malleissa, jotka käsittelevät ääniä. Opin seuraamaan projektin kulkua ja yhteistyön tärkeyden. Merkittävin asia, jonka opin projektia tehdessä: C2 ei hyötynyt siirto-oppimisesta, vaikka C1 hyötyi. EfficientNetB0 esikoulutettu malli ei auttanut tarkkuuteen.
 
 ## Liitteet
 
