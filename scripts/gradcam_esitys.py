@@ -5,7 +5,8 @@ Tallentaa report/kuvat/T19_gradcam_A_esitys.png.
 """
 import sys
 from pathlib import Path
-ROOT = Path(r"C:\Users\miska\Desktop\Elainaanet-CNN"); sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 import keras, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np
 from src.data import ANIMAL_CLASSES, build_cache, fold_arrays, load_metadata, split
