@@ -80,7 +80,7 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 - [x] **T22** Tekoälyn käytön dokumentointi (kirjaa koko ajan, viimeistele raporttiin)
   - vaatii: – · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [ ] **T23** Esitysdiat (10–15 min) ja harjoitusesitys, kaikki puhuvat. Jokainen esittelee vähintään yhden osan, jonka hän on itse toteuttanut
-  - vaatii: T18 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
+  - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: työn alla
 
 ## Vaihe 5: Puskuri ja palautus
 
