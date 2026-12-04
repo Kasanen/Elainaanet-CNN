@@ -113,7 +113,7 @@ Esitys (T23) ja palautuksen viimeistely (T24): **[täydennetään]**.
 
 **Opitut asiat:**
 - **Elias:** **[Kirjoittaa: Elias, 2–3 lausetta]**
-- **Miska:** **[Kirjoittaa: Miska, 2–3 lausetta]**
+- **Miska:** Opin, että datavuodon estäminen on rakennettava jakoon ja esikäsittelyyn alusta asti, ja että suurin houkutus tulee vasta, kun testitulos jää alle tavoitteen: mallia A ei saanut virittää testin perusteella, vaan vahvistus piti tehdä validoinnilla ja kertoa avoimesti. Yllätyin siitä, kuinka herkkä tulos oli ympäristölle ja pienille yksityiskohdille, kuten BatchNormin momentumille ja TensorFlow-versiolle. Opin myös, että äänelle esikoulutettu malli voitti selvästi kuvilla esikoulutetun, ja että virheanalyysi ja Grad-CAM paljastivat hiljaisuuden virhelähteeksi, jota pelkkä tarkkuus ei näyttänyt.
 - **Taif:** **[Kirjoittaa: Taif, 2–3 lausetta]**
 - **Veijo:** **[Kirjoittaa: Veijo, 2–3 lausetta]**
 
