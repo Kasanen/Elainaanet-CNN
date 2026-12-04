@@ -31,9 +31,9 @@ Asetimme ennen ajoja mitattavat tavoitteet (`PLAN.md`): mallin A tarkkuus ≥ 70
 | **C1** | YAMNet-upotukset (10 × 1024 per leike) → max-pooling → standardointi → lineaarinen luokitin | 10 250 | Äänelle (AudioSet) esikoulutettu malli |
 | **C2** | EfficientNetB0 (ImageNet) log-mel-kuvalle, uusi luokittelupää | 4 062 381 | Kuville esikoulutettu malli; vertailu C1:een |
 
-**A** oli aluksi pienempi (suodattimet 16–128, ei BatchNormia, 106 058 parametria). Se vahvistettiin T26:ssa pelkän validoinnin perusteella vaihe kerrallaan (BatchNorm 0,617 → 0,698 ja suodattimet 32–256 → 0,725; muutos hyväksyttiin vain, jos se paransi validointitarkkuutta vähintään 2,5 %-yks.). Nyt A:lla ja B:llä on sama runko, joten niiden ero mittaa vain regularisointia ja augmentaatiota (T07, T26). **[Tarkistaa: Taif, T26]**
+**A** oli aluksi pienempi (suodattimet 16–128, ei BatchNormia, 106 058 parametria). Se vahvistettiin T26:ssa pelkän validoinnin perusteella vaihe kerrallaan (BatchNorm 0,617 → 0,698 ja suodattimet 32–256 → 0,725; muutos hyväksyttiin vain, jos se paransi validointitarkkuutta vähintään 2,5 %-yks.). Nyt A:lla ja B:llä on sama runko, joten niiden ero mittaa vain regularisointia ja augmentaatiota (T07, T26).
 
-**B:n** asetukset haettiin KerasTunerilla (12 kokeilua foldilla k = 1), ja kaksi parasta vahvistettiin viidellä validointiajolla. Valittiin kokeilu, jolla oli pienempi validointihäviö kaikilla viidellä ajolla (val_acc 0,840 ± 0,031) (T08, T11). **[Tarkistaa: Taif]**
+**B:n** asetukset haettiin KerasTunerilla (12 kokeilua foldilla k = 1), ja kaksi parasta vahvistettiin viidellä validointiajolla. Valittiin kokeilu, jolla oli pienempi validointihäviö kaikilla viidellä ajolla (val_acc 0,840 ± 0,031). Haussa kahden parhaan ero oli yhden leikkeen verran, mutta viidellä ajolla valittu oli parempi jokaisessa (0,840 vs. 0,745). Mixup ei auttanut, ja pidempi `lr_patience` (10) auttoi, koska augmentaation kanssa validointihäviö heiluu (T08, T11).
 
 **C1:ssä** YAMNet ajetaan mallin ulkopuolella (`hub.load`, koska `hub.KerasLayer` ei toimi Keras 3:ssa) ja upotukset tallennetaan kerran. Max-pooling valittiin validoinnissa keskiarvon sijaan, ja piilokerros jätettiin pois, koska se ei parantanut tulosta mutta lisäsi parametreja noin 25-kertaisesti (T09, T10).
 
@@ -45,7 +45,7 @@ Kaikki mallit käyttävät samaa koulutuskoodia (`src/train.py`, T06): Adam, sie
 
 Tärkein koulutuksen havainto oli **BatchNormin momentum**. Kerasin oletus 0,99 ei toimi, kun epookissa on vain 8 erää: liukuvat keskiarvot eivät ehdi asettua, ja malli on päättelytilassa lähes arvaustasolla (B:n ensimmäinen versio validoinnissa 0,162, A:n ensimmäinen BatchNorm-viritys 0,210). Momentumilla 0,9 sama B nousi 0,587:ään (T08, T26). Liian vahva dropout (SpatialDropout + 2 × Dropout 0,5) pudotti B:n 0,363:een, joten dropoutia kevennettiin (T08).
 
-Viritys tehtiin aina validointifoldeilla. B:n ja C1:n validointi ennusti testiä hyvin (B 0,840 → 0,825, C1 0,900 → 0,875, C2 0,715 → 0,722), mikä tukee sitä, ettei viritys ylisovittunut validointiin (T14–T16). **[Tarkistaa: Taif (B), Elias (C2)]**
+Viritys tehtiin aina validointifoldeilla. B:n ja C1:n validointi ennusti testiä hyvin (B 0,840 → 0,825, C1 0,900 → 0,875, C2 0,715 → 0,722), mikä tukee sitä, ettei viritys ylisovittunut validointiin (T14–T16). **[Tarkistaa: Elias (C2)]**
 
 ## 5. Tulokset ja analyysi
 
@@ -66,7 +66,7 @@ Taulukossa on testitulokset viidestä foldista (keskiarvo ± keskihajonta; 400 t
 
 **C2** oli heikoin mutta vakain: neljällä foldilla tarkkuus oli täsmälleen 58/80. Se ylisovittui (opetus 0,988, validointi 0,715), ja hienosäätö paransi validointia vain vähän (0,690 → 0,715). Kuvilla esikoulutettu malli ei siirtynyt spektrogrammeihin yhtä hyvin kuin äänellä esikoulutettu YAMNet (T16). **[Tarkistaa: Elias]**
 
-**Ablaatio (B).** Ilman augmentaatiota 0,790 ± 0,046, vain aaltomuotoaugmentaatio 0,788 ± 0,036, vain SpecAugment 0,753 ± 0,048 ja molemmat 0,825 ± 0,055. Hyöty tuli vain yhdistelmästä (+3,5 %-yks., parempi 3/5 foldilla), ja SpecAugment yksinään heikensi tulosta. Augmentaatio pienensi opetuksen ja validoinnin eroa selvästi (0,171 → 0,009), mutta erot testitarkkuudessa ovat hajontaa pienempiä, joten johtopäätös on suuntaa antava (T17). **[Tarkistaa: Taif]**
+**Ablaatio (B).** Ilman augmentaatiota 0,790 ± 0,046, vain aaltomuotoaugmentaatio 0,788 ± 0,036, vain SpecAugment 0,753 ± 0,048 ja molemmat 0,825 ± 0,055. Hyöty tuli vain yhdistelmästä (+3,5 %-yks., parempi 3/5 foldilla), ja SpecAugment yksinään heikensi tulosta. Todennäköinen syy on, että maskit peittävät lyhyistä äänistä tunnistukseen tarvittavan osan (sika 28/40 → 19/40); tätä ei testattu erikseen. Augmentaatio pienensi opetuksen ja validoinnin eroa selvästi (0,171 → 0,009), mutta erot testitarkkuudessa ovat hajontaa pienempiä, joten johtopäätös on suuntaa antava (T17).
 
 ![Confusion matrixit](kuvat/T18_confusion.png)
 
@@ -84,7 +84,8 @@ Taulukossa on testitulokset viidestä foldista (keskiarvo ± keskihajonta; 400 t
 - **A:n tulos riippuu ympäristöstä.** Taif ajoi lopullisen A:n rinnakkain toisella koneella (TensorFlow 2.21) samalla koodilla ja siemenellä: 0,688 ± 0,087, heikompi kaikilla viidellä foldilla (ka −4,7 %-yks.). Virallinen tulos on 0,735 (TensorFlow 2.22-rc), mutta **A:n tavoite ≥ 70 % täyttyy vain toisessa ympäristössä, joten se on rajatapaus**. B ja C1 ajettiin samalla koneella kuin rinnakkaisajo; samassa ympäristössä C1 − A on +18,8 %-yks., joten siirto-oppimisen tavoite täyttyy kummallakin A:n tuloksella (`results/T13_a_tf221.csv`, `logs/taif.md`, PR #45, issue #44).
 - **Ympäristöt.** Lopulliset ajot tehtiin eri koneilla (A TF 2.22-rc CPU, B TF 2.21 CPU, C1 CPU, C2 TF 2.22 GPU). Siemen ei takaa samoja lukuja eri ympäristöissä, eivätkä koulutusajat ole vertailukelpoisia (T18).
 - **BatchNormin momentum** (luku 4) vei yhden viritysajon: ensimmäinen T26-ajo hylättiin ja ajettiin uudelleen.
-- **Muisti.** B:n ajo k = 5 kaatui kolme kertaa muistin loppumiseen, kun koneella oli muita raskaita ohjelmia; ajo onnistui neljännellä yrityksellä (T14). **[Tarkistaa: Taif]**
+- **Muisti.** B:n ajo k = 5 kaatui kolme kertaa muistin loppumiseen, kun koneella oli muita raskaita ohjelmia; ajo onnistui neljännellä yrityksellä (T14).
+- **Hitaus CPU:lla.** Augmentaatio lasketaan joka epookilla, joten B:n ajo kesti CPU:lla 16–46 min, KerasTuner-haku 5,6 h ja T26:n viritys 5,9 h (T11, T14, T26).
 - **C2** jäi alle odotusten, ja CPU:lla koulutus kesti noin 64 min per foldi, joten lopulliset ajot tehtiin GPU:lla (T12, T16). **[Tarkistaa: Elias]**
 - **[Kirjoittaa: kaikki]** Muut haasteet omista tehtävistä (esim. yhteistyö ja git, Colab).
 
@@ -114,7 +115,7 @@ Esitys (T23) ja palautuksen viimeistely (T24): **[täydennetään]**.
 **Opitut asiat:**
 - **Elias:** **[Kirjoittaa: Elias, 2–3 lausetta]**
 - **Miska:** Opin, että datavuodon estäminen on rakennettava jakoon ja esikäsittelyyn alusta asti, ja että suurin houkutus tulee vasta, kun testitulos jää alle tavoitteen: mallia A ei saanut virittää testin perusteella, vaan vahvistus piti tehdä validoinnilla ja kertoa avoimesti. Yllätyin siitä, kuinka herkkä tulos oli ympäristölle ja pienille yksityiskohdille, kuten BatchNormin momentumille ja TensorFlow-versiolle. Opin myös, että äänelle esikoulutettu malli voitti selvästi kuvilla esikoulutetun, ja että virheanalyysi ja Grad-CAM paljastivat hiljaisuuden virhelähteeksi, jota pelkkä tarkkuus ei näyttänyt.
-- **Taif:** **[Kirjoittaa: Taif, 2–3 lausetta]**
+- **Taif:** Opin, että yhden foldin tulos voi johtaa harhaan: KerasTunerin paras asetus vaihtui, kun ajoja oli viisi, ja foldien välinen vaihtelu oli usein mallien välisiä eroja suurempi. Yllätyin siitä, että BatchNormin oletusasetus esti mallia oppimasta pienellä datalla, ja että augmentaatio vähensi ylisovittumista selvästi, vaikka tarkkuus nousi vain vähän. Opin myös, että datavuodon välttäminen vaatii kurinalaisuutta: asetukset lukitaan ennen testiä, vaikka tulos houkuttelisi jatkamaan.
 - **Veijo:** Ymmärsin augmentaation virheet ja tärkeyden malleissa, jotka käsittelevät ääniä. Opin seuraamaan projektin kulkua ja yhteistyön tärkeyden. Merkittävin asia, jonka opin projektia tehdessä: C2 ei hyötynyt siirto-oppimisesta, vaikka C1 hyötyi. EfficientNetB0 esikoulutettu malli ei auttanut tarkkuuteen.
 
 ## Liitteet
