@@ -72,6 +72,17 @@ Taulukossa on testitulokset viidestä foldista (keskiarvo ± keskihajonta; 400 t
 
 **Virheanalyysi.** Yleisimmät sekaannukset olivat A:lla hyönteiset → lammas (9/40), B:llä kissa → kukko (8/40), C2:lla lammas → lehmä (8/40) ja C1:llä hyönteiset → lehmä (7/40). 200 leikettä 400:sta meni oikein kaikilla malleilla ja 9 väärin kaikilla; niistä kolme on saman foldin sikaleikkeitä, mikä viittaa epätyypillisiin äänitteisiin. Kanaleike `2-134049-A-6`, jonka lähdeäänitteestä on leikattu myös kukkoleike, meni väärin kaikilla malleilla. Fold 1 oli vaikea vain A:lle (A 0,575, B 0,900, C1 0,887), joten se kertoo A:n epävakaudesta eikä foldin datasta (T19).
 
+**Kuunneltavat esimerkit.** Alla on leikkeitä, jotka kaikki neljä mallia luokittelivat väärin (ennusteet T19:n taulukosta). Äänitiedostot ovat kansiossa `liitteet/aanet/` (5 s, ESC-50, lisenssi CC BY-NC).
+
+| Leike (ääni) | Oikea luokka | A | B | C1 | C2 |
+|---|---|---|---|---|---|
+| [2-134049-A-6](liitteet/aanet/2-134049-A-6.wav) | kana | kukko | kukko | kukko | koira |
+| [5-103416-A-2](liitteet/aanet/5-103416-A-2.wav) | sika | lehmä | lehmä | lehmä | lehmä |
+| [5-103420-A-2](liitteet/aanet/5-103420-A-2.wav) | sika | kissa | kissa | kana | lehmä |
+| [5-103422-A-2](liitteet/aanet/5-103422-A-2.wav) | sika | kissa | hyönteiset | varis | koira |
+
+Vertailuksi [3-134049-A-1](liitteet/aanet/3-134049-A-1.wav) on kukkoleike samasta lähdeäänitteestä kuin kanaleike `2-134049-A-6`; se on eri foldissa, ja kolme mallia neljästä tunnisti sen oikein (vain B sanoi kissa).
+
 **Hiljaisuus selittää virheitä, erityisesti C1:llä.** C1:n väärin luokitelluissa leikkeissä oli hiljaisuutta keskimäärin 0,37, oikein luokitelluissa 0,17. Max-pooling poimii virheissä 46 % arvoistaan hiljaisista YAMNet-kehyksistä, vaikka niitä on 28 %. Grad-CAM näyttää saman suunnan mallille A: virheissä 20,5 % lämpökartan painosta osuu hiljaisiin kehyksiin, oikeissa 12,2 % (T19).
 
 ![Grad-CAM, malli A](kuvat/T19_gradcam_A.png)
