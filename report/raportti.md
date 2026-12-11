@@ -114,7 +114,7 @@ Työ jaettiin tehtäviin (`TASKS.md`), jotka jokainen varasi itselleen ja vei ma
 
 | Jäsen | Tehtävät |
 |---|---|
-| Elias | Repo ja työnkulku (T01), C2:n 5-fold-ajot (T16) **[Tarkistaa: Elias]** |
+| Elias | Repo, työnkulku ja Drive (T01), C2:n 5-fold-ajot GPU:lla ja niiden analyysi (T16), notebookien HTML-versiot ja uudelleenkoulutusohje (T27) |
 | Miska | Data ja jako (T02, T03), esikäsittely (T04), koulutuskoodi (T06), malli A (T07, T13), YAMNet ja C1 (T09, T10), vertailu, virheanalyysi ja demo (T18–T20), AI-dokumentointi (T22), tarkistusskripti (T25), raportin kokoaminen (T21) |
 | Taif | Malli B (T08), KerasTuner (T11), B:n ja C1:n 5-fold-ajot (T14, T15), ablaatio (T17), vahvempi A (T26) |
 | Veijo | Augmentaatio ja PyDataset (T05), malli C2 (T12), suunnitelma ja työnkulun seuraaminen |
