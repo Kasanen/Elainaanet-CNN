@@ -78,7 +78,7 @@ Koulutetut mallit (`models/{malli}_fold{k}.keras`) ovat jaetussa Drivessa, eivä
 | C2 | `T16_c2_5fold.ipynb` | `final_run_c2(df, cache, k)` (`src.models`) |
 | B:n ablaatio | `T17_ablaatio_b.ipynb` | `final_run_b(df, cache, k, name=f"ablation_{s}", aug=ABLATION[s])`, `s` = `none`, `wave`, `spec` |
 
-   Notebookeissa B, C1 ja ablaatio koulutetaan vain, kun `RUN_TRAINING = True`. Muuten ne lukevat valmiit tulokset `results/`-kansiosta. B, C2 ja ablaatio ohittavat foldit, joilla on jo tulostiedosto, joten keskeytynyttä ajoa voi jatkaa. Poista vastaava `results/{malli}_fold{k}.json`, jos haluat ajaa foldin uudelleen. A ja C1 kirjoittavat tulokset aina uudelleen.
+   Notebookeissa A, B, C1 ja ablaatio koulutetaan vain, kun `RUN_TRAINING = True`. Muuten ne lukevat valmiit tulokset `results/`-kansiosta. B, C2 ja ablaatio ohittavat foldit, joilla on jo tulostiedosto, joten keskeytynyttä ajoa voi jatkaa. Poista vastaava `results/{malli}_fold{k}.json`, jos haluat ajaa foldin uudelleen. A ja C1 kirjoittavat tulokset aina uudelleen.
 
    Jokainen ajo tallentaa `models/{malli}_fold{k}.keras`, `results/{malli}_fold{k}.json` ja oppimishistorian `results/history/`-kansioon. Siemen on 42, ja callbackit (EarlyStopping, ReduceLROnPlateau) käyttävät vain validointifoldia.
 4. **Vertailu ja analyysi:** `T18_vertailu.ipynb` lukee tulokset `results/`-kansiosta ja tallentaa kuvat `report/kuvat/`-kansioon. `T19_virheanalyysi.ipynb` tarvitsee lisäksi mallin A tiedostot `models/A_fold{k}.keras` (Grad-CAM).
