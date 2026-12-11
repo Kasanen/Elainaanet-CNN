@@ -131,7 +131,7 @@ Esitys (T23): Miska on tehnyt diapakan (`report/esitys.pdf`), jossa on mm. Grad-
 
 ## Liitteet
 
-- [Tekoälyn käytön dokumentointi](luvut/ai_kaytto_luku.md) ja [AI-loki](liitteet/ai_kaytto.md)
+- [Tekoälyn käyttö (AI-loki)](liitteet/ai_kaytto.md)
 - Notebookit `notebooks/` (`.ipynb` ja `.html`), erityisesti `T18_vertailu` ja `T19_virheanalyysi`
 - Data: [ESC-50](https://github.com/karolpiczak/ESC-50); lataus ja uudelleenkoulutus: `README.md`
 - Demo: `python demo/app.py` (T20)
