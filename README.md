@@ -61,3 +61,30 @@ DATA_DIR = '/content/drive/MyDrive/Elainaanet-CNN/data'
 Jos kansio on jaettu sinulle, lisää siitä pikakuvake Omaan Driveen (Jaettu kanssani → oikea klikkaus → Järjestä → Lisää pikakuvake), jotta polku on kaikilla sama.
 
 Ilman Claudea: `git pull`, lue `TASKS.md`, varaa tehtävä käsin (`ottaja` ja `tila: työn alla`, commit ja push mainiin) ja tee haara `T07-malli-a`.
+
+## Uudelleenkoulutus
+
+Koulutetut mallit (`models/{malli}_fold{k}.keras`) ovat jaetussa Drivessa, eivät gitissä. Tulokset voi tuottaa uudelleen alusta näin. Ajot tehdään repon juuresta tai notebookeista (`notebooks/`), jotka lisäävät repon juuren polkuun itse. Colabissa vaihda `DATA_DIR` Drive-polkuun (ks. yllä).
+
+1. **Asennus ja data:** `pip install -r requirements.txt` ja `python scripts/download_esc50.py`.
+2. **Välimuistit:** log-mel-spektrogrammit lasketaan ensimmäisellä ajolla `src.data.build_cache`-funktiolla (`data/cache/`, muoto `(400, 128, 431)`). Mallin C1 YAMNet-upotukset lasketaan `src.yamnet.build_yamnet_cache`-funktiolla (16 kHz, muoto `(400, 10, 1024)`).
+3. **Lopulliset 5-fold-ajot:** aja notebook tai kutsu funktiota jokaiselle foldille `k = 1–5`. Asetukset on lukittu koodiin (`A_CONFIG`, `BEST_B`, `C1_*`, `C2_CONFIG`), joten niitä ei anneta käsin.
+
+| Malli | Notebook | Funktio |
+| --- | --- | --- |
+| A | `T13_malli_a_5fold.ipynb` | `run_folds(lambda: build_a(**A_CONFIG), lambda k: fold_arrays(df, k, cache), "A")` (`src.train`, `src.models`) |
+| B | `T14_malli_b_5fold.ipynb` | `final_run_b(df, cache, k)` (`src.tuning`) |
+| C1 | `T15_c1_5fold.ipynb` | `final_run_c1(df, emb, k)` (`src.yamnet`) |
+| C2 | `T16_c2_5fold.ipynb` | `final_run_c2(df, cache, k)` (`src.models`) |
+| B:n ablaatio | `T17_ablaatio_b.ipynb` | `final_run_b(df, cache, k, name=f"ablation_{s}", aug=ABLATION[s])`, `s` = `none`, `wave`, `spec` |
+
+   Notebookeissa B, C1 ja ablaatio koulutetaan vain, kun `RUN_TRAINING = True`. Muuten ne lukevat valmiit tulokset `results/`-kansiosta. B, C2 ja ablaatio ohittavat foldit, joilla on jo tulostiedosto, joten keskeytynyttä ajoa voi jatkaa. Poista vastaava `results/{malli}_fold{k}.json`, jos haluat ajaa foldin uudelleen. A ja C1 kirjoittavat tulokset aina uudelleen.
+
+   Jokainen ajo tallentaa `models/{malli}_fold{k}.keras`, `results/{malli}_fold{k}.json` ja oppimishistorian `results/history/`-kansioon. Siemen on 42, ja callbackit (EarlyStopping, ReduceLROnPlateau) käyttävät vain validointifoldia.
+4. **Vertailu ja analyysi:** `T18_vertailu.ipynb` lukee tulokset `results/`-kansiosta ja tallentaa kuvat `report/kuvat/`-kansioon. `T19_virheanalyysi.ipynb` tarvitsee lisäksi mallin A tiedostot `models/A_fold{k}.keras` (Grad-CAM).
+5. **Demo:** `python scripts/train_demo_c1.py` kouluttaa C1:n kaikilla 400 leikkeellä ja tallentaa `models/C1_demo.keras` ja `models/C1_demo_stats.npz`. Demo käynnistyy komennolla `python demo/app.py`.
+6. **Tarkistus:** `python scripts/check_project.py` kertoo, onko kaikilla malleilla 5/5 foldia ja täyttyvätkö `PLAN.md`:n tavoitteet.
+
+Kesto: mallin A viisi foldia kesti noin 71 min CPU:lla, ja mallin B yksi ajo noin 40 min CPU:lla. GPU nopeuttaa ajoja selvästi.
+
+Tulokset eivät välttämättä toistu bitilleen eri TensorFlow-versioilla tai laitteilla, vaikka siemen on sama. Esimerkiksi mallin A ajot antoivat TF 2.22-rc:llä 73,5 % ja TF 2.21:llä 68,8 % (`logs/taif.md`). Raportoidut luvut ovat `results/`-kansiossa.
