@@ -20,6 +20,8 @@ Asetimme ennen ajoja mitattavat tavoitteet (`PLAN.md`): mallin A tarkkuus ≥ 70
 
 **Datan erikoisuus.** EDA:ssa (T03) löytyi kaksi lähdeäänitettä (`src_file` 134049 ja 234879), joista on leikattu sekä kana- että kukkoleikkeitä eri foldeihin (5 leikettä). Pidimme viralliset foldit ja tarkastelimme leikkeitä virheanalyysissä (luku 5).
 
+*Lähteet (notebookit): [T03 EDA](../notebooks/T03_eda.html).*
+
 ## 3. Mallit ja perustelut
 
 | Malli | Rakenne | Parametrit | Perustelu |
@@ -37,6 +39,8 @@ Asetimme ennen ajoja mitattavat tavoitteet (`PLAN.md`): mallin A tarkkuus ≥ 70
 
 **C2:ssa** z-pisteytetty spektrogrammi skaalataan EfficientNetin syötealueelle ja monistetaan kolmeksi kanavaksi. Koulutus on kaksivaiheinen: ensin vain uusi pää (lr 1e-3), sitten rungon 20 viimeistä kerrosta avataan (lr 1e-5). Augmentaatio jätettiin pois, koska validointi oli ilman sitä parempi (0,725 vs. 0,650) (T12).
 
+*Lähteet (notebookit): [T07 malli A](../notebooks/T07_malli_a.html), [T08 malli B](../notebooks/T08_malli_b.html), [T09 YAMNet](../notebooks/T09_yamnet.html), [T10 C1](../notebooks/T10_c1.html), [T11 KerasTuner](../notebooks/T11_kerastuner_b.html), [T12 C2](../notebooks/T12_malli_c2.html), [T26 vahvempi A](../notebooks/T26_vahvempi_a.html).*
+
 ## 4. Koulutus ja hyperparametrit
 
 Kaikki mallit käyttävät samaa koulutuskoodia (`src/train.py`, T06): Adam, siemen 42 jokaisessa ajossa, EarlyStopping (`val_loss`, kärsivällisyys 15, parhaat painot palautetaan), ReduceLROnPlateau (kerroin 0,5, kärsivällisyys 5, B:llä 10), ModelCheckpoint ja CSVLogger. Enimmäisepookit: A 100, B 120, C1 200, C2 100 + 100.
@@ -44,6 +48,8 @@ Kaikki mallit käyttävät samaa koulutuskoodia (`src/train.py`, T06): Adam, sie
 Tärkein koulutuksen havainto oli **BatchNormin momentum**. Kerasin oletus 0,99 ei toimi, kun epookissa on vain 8 erää: liukuvat keskiarvot eivät ehdi asettua, ja malli on päättelytilassa lähes arvaustasolla (B:n ensimmäinen versio validoinnissa 0,162, A:n ensimmäinen BatchNorm-viritys 0,210). Momentumilla 0,9 sama B nousi 0,587:ään (T08, T26). Liian vahva dropout (SpatialDropout + 2 × Dropout 0,5) pudotti B:n 0,363:een, joten dropoutia kevennettiin (T08).
 
 Viritys tehtiin aina validointifoldeilla. B:n ja C1:n validointi ennusti testiä hyvin (B 0,840 → 0,825, C1 0,900 → 0,875, C2 0,715 → 0,722), mikä tukee sitä, ettei viritys ylisovittunut validointiin (T14–T16).
+
+*Lähteet (notebookit): [T08 malli B](../notebooks/T08_malli_b.html), [T26 vahvempi A](../notebooks/T26_vahvempi_a.html).*
 
 ## 5. Tulokset ja analyysi
 
@@ -87,18 +93,22 @@ Vertailuksi [3-134049-A-1](liitteet/aanet/3-134049-A-1.wav) on kukkoleike samast
 
 **Oppimiskäyrät** (T18): A ylisovittuu (opetus noin 1,0, validointi noin 0,65), B:n käyrät kulkevat yhdessä ja nousevat vielä 120 epookin rajalla, ja C1 oppii noin 20 epookissa.
 
+*Lähteet (notebookit): [T13 A 5-fold](../notebooks/T13_malli_a_5fold.html), [T14 B 5-fold](../notebooks/T14_malli_b_5fold.html), [T15 C1 5-fold](../notebooks/T15_c1_5fold.html), [T16 C2 5-fold](../notebooks/T16_c2_5fold.html), [T17 ablaatio](../notebooks/T17_ablaatio_b.html), [T18 vertailu](../notebooks/T18_vertailu.html), [T19 virheanalyysi](../notebooks/T19_virheanalyysi.html).*
+
 ## 6. Haasteet ja epäonnistumiset
 
 - **Ensimmäinen A ja testituloksen nähtyään tehty vahvistus.** Ensimmäinen A (ilman BatchNormia) sai testissä 0,525 ± 0,083, alle oman tavoitteemme. Emme virittäneet sitä testituloksen perusteella, vaan perustimme uuden tehtävän (T26), jossa A vahvistettiin pelkällä validoinnilla. Päätös virittää syntyi kuitenkin testituloksen nähtyä, mikä on heikkous. Lopullisen A:n testitulos (0,735) vastasi validointia (0,725), joten arvio ei näytä optimistiselta.
-- **A:n tulos riippuu ympäristöstä.** Taif ajoi lopullisen A:n rinnakkain toisella koneella (TensorFlow 2.21) samalla koodilla ja siemenellä: 0,688 ± 0,087, heikompi kaikilla viidellä foldilla (ka −4,7 %-yks.). Virallinen tulos on 0,735 (TensorFlow 2.22-rc), mutta **A:n tavoite ≥ 70 % täyttyy vain toisessa ympäristössä, joten se on rajatapaus**. B ja C1 ajettiin samalla koneella kuin rinnakkaisajo; samassa ympäristössä C1 − A on +18,8 %-yks., joten siirto-oppimisen tavoite täyttyy kummallakin A:n tuloksella (`results/T13_a_tf221.csv`, `logs/taif.md`, PR #45, issue #44).
+- **A:n tulos riippuu ympäristöstä.** Taif ajoi lopullisen A:n rinnakkain toisella koneella (TensorFlow 2.21) samalla koodilla ja siemenellä: 0,688 ± 0,087, heikompi kaikilla viidellä foldilla (ka −4,7 %-yks.). Virallinen tulos on 0,735 (TensorFlow 2.22-rc), mutta **A:n tavoite ≥ 70 % täyttyy vain toisessa ympäristössä, joten se on rajatapaus**. B ja C1 ajettiin samalla koneella kuin rinnakkaisajo; samassa ympäristössä C1 − A on +18,8 %-yks., joten siirto-oppimisen tavoite täyttyy kummallakin A:n tuloksella (`results/T13_a_tf221.csv`, PR #45, issue #44).
 - **Ympäristöt.** Lopulliset ajot tehtiin eri koneilla (A TF 2.22-rc CPU, B TF 2.21 CPU, C1 CPU, C2 TF 2.22 GPU). Siemen ei takaa samoja lukuja eri ympäristöissä, eivätkä koulutusajat ole vertailukelpoisia (T18).
 - **BatchNormin momentum** (luku 4) vei yhden viritysajon: ensimmäinen T26-ajo hylättiin ja ajettiin uudelleen.
 - **Muisti.** B:n ajo k = 5 kaatui kolme kertaa muistin loppumiseen, kun koneella oli muita raskaita ohjelmia; ajo onnistui neljännellä yrityksellä (T14).
 - **Hitaus CPU:lla.** Augmentaatio lasketaan joka epookilla, joten B:n ajo kesti CPU:lla 16–46 min, KerasTuner-haku 5,6 h ja T26:n viritys 5,9 h (T11, T14, T26).
 - **C2** jäi alle odotusten, ja CPU:lla koulutus kesti noin 64 min per foldi, joten lopulliset ajot tehtiin GPU:lla (T12, T16).
-- **Ympäristö ja alusta.** Kehitysympäristöt erosivat toisistaan: Miskan koneella oli TensorFlow 2.22-rc ja Keras 3.16 (dev), eikä se vastannut Colabin versioita, ja Eliaksen piti ratkaista, ajetaanko C2 Colabissa vai omalla koneella (Windows CPU vai WSL2 + GPU). C2:n notebookissa on Colab-asennussolu (T12), mutta lopulliset ajot tehtiin omalla GPU:lla (T16) (`logs/miska.md`, `logs/elias.md`, `logs/veijo.md`).
-- **Git ja yhteistyö.** Eliaksella `git push` ei aluksi toiminut, koska gitin käyttäjä ja tunnistautuminen puuttuivat (korjattu `git config` ja `gh auth setup-git`, T16). Työnjako muuttui kesken työn: T13 siirtyi Miskalle Taifin suostumuksella ja T26 Taifille Miskan luvalla (`TASKS.md`). Työnjako ja päätökset käsiteltiin issuessa #44 (`logs/elias.md`, `TASKS.md`, issue #44).
-- **Suunnitelman ja datan epäselvyydet.** `PLAN.md` kertoi virheellisesti "kaksi foldia", mikä korjattiin kolmeen opetusfoldiin (T03), ja kana- ja kukkoluokan lähdeäänitteistä jouduttiin päättämään ryhmässä (`logs/miska.md`, T02/T03).
+- **Ympäristö ja alusta.** Kehitysympäristöt erosivat toisistaan: Miskan koneella oli TensorFlow 2.22-rc ja Keras 3.16 (dev), eikä se vastannut Colabin versioita, ja Eliaksen piti ratkaista, ajetaanko C2 Colabissa vai omalla koneella (Windows CPU vai WSL2 + GPU). C2:n notebookissa on Colab-asennussolu (T12), mutta lopulliset ajot tehtiin omalla GPU:lla (T16).
+- **Git ja yhteistyö.** Eliaksella `git push` ei aluksi toiminut, koska gitin käyttäjä ja tunnistautuminen puuttuivat (korjattu `git config` ja `gh auth setup-git`, T16). Työnjako muuttui kesken työn: T13 siirtyi Miskalle Taifin suostumuksella ja T26 Taifille Miskan luvalla (`TASKS.md`). Työnjako ja päätökset käsiteltiin issuessa #44 (`TASKS.md`, issue #44).
+- **Suunnitelman ja datan epäselvyydet.** `PLAN.md` kertoi virheellisesti "kaksi foldia", mikä korjattiin kolmeen opetusfoldiin (T03), ja kana- ja kukkoluokan lähdeäänitteistä jouduttiin päättämään ryhmässä (T02/T03).
+
+*Lähteet (notebookit): [T08 malli B](../notebooks/T08_malli_b.html), [T11 KerasTuner](../notebooks/T11_kerastuner_b.html), [T14 B 5-fold](../notebooks/T14_malli_b_5fold.html), [T26 vahvempi A](../notebooks/T26_vahvempi_a.html).*
 
 ## 7. Johtopäätökset ja jatkokehitys
 
@@ -131,7 +141,23 @@ Esitys (T23): Miska on tehnyt diapakan (`report/esitys.pdf`), jossa on mm. Grad-
 
 ## Liitteet
 
-- [Tekoälyn käyttö (AI-loki)](liitteet/ai_kaytto.md)
-- Notebookit `notebooks/` (`.ipynb` ja `.html`), erityisesti `T18_vertailu` ja `T19_virheanalyysi`
+**Notebookit lähteinä.** Raportin väitteet perustuvat alla oleviin notebookeihin (`notebooks/`, `.html` avautuu selaimessa ilman ajoa, `.ipynb` on ajettava versio). Pääasialliset ovat T18 ja T19.
+
+| Raportin kohta | Notebook |
+|---|---|
+| 2. Data ja esikäsittely, EDA | [T03_eda](../notebooks/T03_eda.html) ([ipynb](../notebooks/T03_eda.ipynb)) |
+| 3. Malli A ja sen vahvistus | [T07_malli_a](../notebooks/T07_malli_a.html), [T26_vahvempi_a](../notebooks/T26_vahvempi_a.html) |
+| 3. Malli B ja KerasTuner | [T08_malli_b](../notebooks/T08_malli_b.html), [T11_kerastuner_b](../notebooks/T11_kerastuner_b.html) |
+| 3. Malli C1 (YAMNet) | [T09_yamnet](../notebooks/T09_yamnet.html), [T10_c1](../notebooks/T10_c1.html) |
+| 3. Malli C2 (EfficientNetB0) | [T12_malli_c2](../notebooks/T12_malli_c2.html) |
+| 5. 5-fold-tulokset: A, B, C1, C2 | [T13](../notebooks/T13_malli_a_5fold.html), [T14](../notebooks/T14_malli_b_5fold.html), [T15](../notebooks/T15_c1_5fold.html), [T16](../notebooks/T16_c2_5fold.html) |
+| 5. Ablaatio (B) | [T17_ablaatio_b](../notebooks/T17_ablaatio_b.html) |
+| 5. Vertailutaulukot, confusion matrixit, oppimiskäyrät | [T18_vertailu](../notebooks/T18_vertailu.html) |
+| 5. Virheanalyysi ja Grad-CAM | [T19_virheanalyysi](../notebooks/T19_virheanalyysi.html) |
+
+**Muut liitteet ja lähteet**
+- Koodi: `src/` (`data.py`, `augment.py`, `models.py`, `train.py`), tulokset `results/*.json`, suunnitelma `PLAN.md`, tehtävät `TASKS.md`
 - Data: [ESC-50](https://github.com/karolpiczak/ESC-50); lataus ja uudelleenkoulutus: `README.md`
+- Esikoulutetut mallit: [YAMNet (TensorFlow Hub)](https://tfhub.dev/google/yamnet/1), EfficientNetB0 (Keras Applications, ImageNet-painot)
 - Demo: `python demo/app.py` (T20)
+- Esitys: `report/esitys.pdf`
