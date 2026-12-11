@@ -121,7 +121,7 @@ Työ jaettiin tehtäviin (`TASKS.md`), jotka jokainen varasi itselleen ja vei ma
 | Taif | Malli B (T08), KerasTuner (T11), B:n ja C1:n 5-fold-ajot (T14, T15), ablaatio (T17), vahvempi A (T26) |
 | Veijo | Augmentaatio ja PyDataset (T05), malli C2 (T12), suunnitelma ja työnkulun seuraaminen |
 
-Esitys (T23): Miska on tehnyt diapakan (`report/esitys.pdf`, haara `T23-esitys`), jossa on mm. Grad-CAM-kuva kolmesta esimerkistä. Palautuksen viimeistely (T24, tarkistuslista): notebookien HTML-versiot ja README:n uudelleenkoulutusohje on tehty (T27, Elias); loput tarkistetaan T24:ssä.
+Esitys (T23): Miska on tehnyt diapakan (`report/esitys.pdf`), jossa on mm. Grad-CAM-kuva kolmesta esimerkistä. Palautuksen viimeistely (T24): notebookien HTML-versiot ja README:n uudelleenkoulutusohje tehtiin T27:ssä (Elias), ja Miska tarkistaa palautettavat T24:ssä.
 
 **Opitut asiat:**
 - **Elias:** Opin, että kuvilla esikoulutettu EfficientNetB0 ei siirry spektrogrammeihin automaattisesti: C2 ylisovittui (opetus 0,988, validointi 0,715) ja jäi selvästi C1:stä, vaikka hienosäätö oli tehty huolella. Opin myös, että laskenta-alusta ratkaisee työn aikataulun, sillä CPU:lla yksi C2-foldi kesti noin 64 min, joten lopulliset ajot piti siirtää GPU:lle. Lisäksi opin, että ajon oikeellisuus pitää tarkistaa erikseen (datajako, normalisointi, siemen, callbackit ja testin kertakäyttö), eikä pelkkä hyvältä näyttävä tulos riitä. Repon ja työnkulun pystytys (T01) näytti, että yhteinen rakenne ja selkeät säännöt helpottavat neljän ihmisen työtä.
