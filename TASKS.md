@@ -75,17 +75,19 @@ Näiden pitää olla valmiina ennen kuin muut voivat ajaa malleja, koska kaikki 
 
 - [x] **T20** Gradio-demo parhaalla mallilla (paras selviää T18:ssa)
   - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
-- [ ] **T21** Raportti (3–5 s): tavoite ja motivaatio, data ja esikäsittely, mallit ja perustelut, koulutus ja hyperparametrit, analyysi, haasteet ja epäonnistumiset, johtopäätökset ja jatkokehitysideat, työnjako
-  - vaatii: T18, T19 · takaraja: ke 9.12. · ottaja: Miska · tila: työn alla
+- [x] **T21** Raportti (3–5 s): tavoite ja motivaatio, data ja esikäsittely, mallit ja perustelut, koulutus ja hyperparametrit, analyysi, haasteet ja epäonnistumiset, johtopäätökset ja jatkokehitysideat, työnjako
+  - vaatii: T18, T19 · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [x] **T22** Tekoälyn käytön dokumentointi (kirjaa koko ajan, viimeistele raporttiin)
   - vaatii: – · takaraja: ke 9.12. · ottaja: Miska · tila: valmis
 - [ ] **T23** Esitysdiat (10–15 min) ja harjoitusesitys, kaikki puhuvat. Jokainen esittelee vähintään yhden osan, jonka hän on itse toteuttanut
-  - vaatii: T18 · takaraja: ke 9.12. · ottaja: – · tila: vapaa
+  - vaatii: T18 · takaraja: ke 9.12. · ottaja: Miska · tila: työn alla
 
 ## Vaihe 5: Puskuri ja palautus
 
-- [ ] **T24** Notebookit `.ipynb`- ja `.html`-muodossa, uudelleenkoulutusohje ja palautuksen tarkistuslista
+- [ ] **T24** Palautuksen tarkistuslista. Notebookien `.html`-versiot ja README:n uudelleenkoulutusohje tehdään T27:ssä; tässä vain tarkistetaan, että ne ovat ajan tasalla (vie `.html` uudelleen, jos notebook on muuttunut T27:n jälkeen). Huom: 11/15 notebookista on tulosteet tyhjennetty (mm. lopulliset T13, T14, T15, T17), joten niiden `.html` näyttää vain koodin. Aja ne ennen palautusta ja vie `.html` uudelleen: T14, T15 ja T17 lukevat tulokset `results/`-kansiosta (`RUN_TRAINING = False`), mutta T13 kouluttaa mallin A aina uudelleen, joten sille tarvitaan erillinen ratkaisu
   - vaatii: kaikki · takaraja: to 10.12. (palautus pe 11.12.) · ottaja: – · tila: vapaa
+- [x] **T27** Notebookien `.html`-versiot ja README:n uudelleenkoulutusohje (T24:stä erotettu osa, ei odota raporttia eikä dioja)
+  - vaatii: T03, T07–T19, T26 · takaraja: su 6.12. · ottaja: Elias · tila: valmis
 
 ---
 
