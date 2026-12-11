@@ -74,12 +74,12 @@ Taulukossa on testitulokset viidestä foldista (keskiarvo ± keskihajonta; 400 t
 
 | Leike (ääni) | Oikea luokka | A | B | C1 | C2 |
 |---|---|---|---|---|---|
-| [2-134049-A-6](liitteet/aanet/2-134049-A-6.wav) | kana | kukko | kukko | kukko | koira |
-| [5-103416-A-2](liitteet/aanet/5-103416-A-2.wav) | sika | lehmä | lehmä | lehmä | lehmä |
-| [5-103420-A-2](liitteet/aanet/5-103420-A-2.wav) | sika | kissa | kissa | kana | lehmä |
-| [5-103422-A-2](liitteet/aanet/5-103422-A-2.wav) | sika | kissa | hyönteiset | varis | koira |
+| [2-134049-A-6](https://github.com/Kasanen/Elainaanet-CNN/raw/main/report/liitteet/aanet/2-134049-A-6.wav) | kana | kukko | kukko | kukko | koira |
+| [5-103416-A-2](https://github.com/Kasanen/Elainaanet-CNN/raw/main/report/liitteet/aanet/5-103416-A-2.wav) | sika | lehmä | lehmä | lehmä | lehmä |
+| [5-103420-A-2](https://github.com/Kasanen/Elainaanet-CNN/raw/main/report/liitteet/aanet/5-103420-A-2.wav) | sika | kissa | kissa | kana | lehmä |
+| [5-103422-A-2](https://github.com/Kasanen/Elainaanet-CNN/raw/main/report/liitteet/aanet/5-103422-A-2.wav) | sika | kissa | hyönteiset | varis | koira |
 
-Vertailuksi [3-134049-A-1](liitteet/aanet/3-134049-A-1.wav) on kukkoleike samasta lähdeäänitteestä kuin kanaleike `2-134049-A-6`; se on eri foldissa, ja kolme mallia neljästä tunnisti sen oikein (vain B sanoi kissa).
+Vertailuksi [3-134049-A-1](https://github.com/Kasanen/Elainaanet-CNN/raw/main/report/liitteet/aanet/3-134049-A-1.wav) on kukkoleike samasta lähdeäänitteestä kuin kanaleike `2-134049-A-6`; se on eri foldissa, ja kolme mallia neljästä tunnisti sen oikein (vain B sanoi kissa).
 
 **Hiljaisuus selittää virheitä, erityisesti C1:llä.** C1:n väärin luokitelluissa leikkeissä oli hiljaisuutta keskimäärin 0,37, oikein luokitelluissa 0,17. Max-pooling poimii virheissä 46 % arvoistaan hiljaisista YAMNet-kehyksistä, vaikka niitä on 28 %. Grad-CAM näyttää saman suunnan mallille A: virheissä 20,5 % lämpökartan painosta osuu hiljaisiin kehyksiin, oikeissa 12,2 % ([T19_virheanalyysi.ipynb](../notebooks/T19_virheanalyysi.ipynb)).
 
